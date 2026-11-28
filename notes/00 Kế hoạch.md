@@ -30,6 +30,7 @@ Quy tắc:
 - **Không cần file `qmldir`**: Quickshell tự nhận ra file nào là singleton (`pragma Singleton`).
 - `shell.qml` chỉ liệt kê bảng. Lúc học, chỉ để bảng của bài đang làm, các bảng khác **comment lại** (`//`).
 - Bảng dùng singleton nằm **cùng thư mục** với nó (như `Actions` cạnh `PowerPanel`): thêm `import qs.modules.<tên>` để qmlls hiểu.
+- **Đặt tên**: file component viết hoa chữ đầu (`ControlPanel.qml` = tên kiểu `ControlPanel`), thư mục viết thường. Phần tử gốc của mỗi file luôn là `id: root`; phần tử con đặt theo vai trò (`content`, `label`, `mouse`).
 - `components/` và `services/` không bao giờ import từ `modules/` (đồ chung không phụ thuộc bảng cụ thể).
 - File `.qmlls.ini` (rỗng) ở `src/`: Quickshell tự điền khi chạy, để qmlls trong nvim hiểu `qs.`. Nếu qmlls báo "not declared as singleton in qmldir" khi mở chính file `Theme.qml`/`Actions.qml`: bỏ qua, code vẫn đúng.
 
@@ -42,7 +43,7 @@ Quy tắc:
 | 3 | Tách màu/cỡ ra `config/Theme.qml` | Singleton, `qmldir` | [x] |
 | 4 | Component `Button` tự viết | component, `signal`, `MouseArea`, `Row`, `Column`, `FontMetrics` | [x] |
 | 5 | [[05 Hàng nút nguồn\|Hàng nút nguồn]] | `Repeater`, `required property`, `execDetached`, singleton dữ liệu | [x] |
-| 6 | [[06 Thanh âm lượng\|Thanh âm lượng]] | service `Audio` (Pipewire) + `Slider` | [ ] |
+| 6 | [[06 Thanh âm lượng\|Thanh âm lượng]] | service `Audio` (Pipewire) + `Slider` | [x] |
 | 7 | [[07 Công tắc Wi-Fi\|Công tắc Wi-Fi]] | service `Network` + `Toggle` | [ ] |
 | 8 | [[08 Phím tắt và hiệu ứng\|Phím tắt mở/đóng, hiệu ứng]] | IPC, `Keys`, animation | [ ] |
 | 9 | **Tổng kết:** tự viết lại power menu của hệ thống, thay bản trong dotfiles | `Keys`, cửa sổ phủ màn hình, `FileView` (màu matugen) | [ ] |

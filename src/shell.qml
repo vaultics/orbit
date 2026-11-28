@@ -11,8 +11,10 @@ import QtQuick
 import Quickshell
 import qs.modules.clock
 import qs.modules.power
+import qs.modules.control
 
 ShellRoot {
     // ClockPanel {}   // lessons 1-4
-    PowerPanel {}      // lesson 5
+    //PowerPanel {}      // lesson 5
+    ControlPanel {}   // lesson 6
 }

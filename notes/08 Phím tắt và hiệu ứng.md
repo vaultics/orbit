@@ -33,7 +33,7 @@ Web: giống khai báo một **API endpoint**: `target` là đường dẫn, `fu
 - [ ] **Bước 1. Cờ hiện/ẩn.** Trong `PanelWindow` của `ControlPanel.qml` thêm:
   ```qml
   property bool shown: true
-  visible: win.shown
+  visible: root.shown
   ```
   Lưu: chưa có gì khác.
 
@@ -88,7 +88,7 @@ Web: giống `tabIndex` + `onKeyDown` trên một `div`: phải có focus thì m
 - [ ] **Bước 5. Nghe phím.** Trên `Rectangle` nền (cái có `Theme.bg`), thêm:
   ```qml
   focus: true
-  Keys.onEscapePressed: win.shown = false
+  Keys.onEscapePressed: root.shown = false
   Keys.onUpPressed: Audio.setVolume(Audio.volume + 0.05)
   Keys.onDownPressed: Audio.setVolume(Audio.volume - 0.05)
   ```
@@ -124,15 +124,15 @@ Web: giống CSS `transition: width 120ms`.
 - [ ] **Bước 8. Bảng hiện/ẩn mờ dần.** Phần này có một cái bẫy, đọc kỹ.
   1. Trên `Rectangle` nền, thêm:
      ```qml
-     opacity: win.shown ? 1 : 0
+     opacity: root.shown ? 1 : 0
      Behavior on opacity {
          NumberAnimation { duration: 150 }
      }
      ```
-  2. Lưu, gọi `toggle`: bảng **hiện** thì mờ dần lên, nhưng **ẩn** thì vẫn biến mất ngay. Vì sao? `visible: win.shown` (Bước 1) tắt cửa sổ **ngay lập tức**, Behavior chưa kịp chạy.
+  2. Lưu, gọi `toggle`: bảng **hiện** thì mờ dần lên, nhưng **ẩn** thì vẫn biến mất ngay. Vì sao? `visible: root.shown` (Bước 1) tắt cửa sổ **ngay lập tức**, Behavior chưa kịp chạy.
   3. Cách sửa: cửa sổ chỉ tắt khi **đã mờ hết**. Đặt `id: bg` cho Rectangle nền, rồi sửa dòng `visible` của `PanelWindow` thành:
      ```qml
-     visible: win.shown || bg.opacity > 0
+     visible: root.shown || bg.opacity > 0
      ```
      Đọc là: "hiện khi đang được bật, **hoặc** khi còn đang mờ dần chưa xong".
   4. Lưu, gọi `toggle` vài lần: hiện và ẩn đều mượt. ✅

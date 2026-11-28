@@ -137,7 +137,7 @@ Giống `Array.find` của JS: trả về phần tử **đầu tiên** thoả đ
 ## 4. Câu hỏi
 
 1. Khi bạn gạt công tắc, giữa lúc bấm và lúc chấm tròn chạy sang có độ trễ nhỏ không? Giải thích bằng sơ đồ luồng một chiều của bài 6.
-2. `Network.qml` có `import "../config"` không? Có nên không? Vì sao?
+2. `Network.qml` có `import qs.config` không? Có nên không? Vì sao?
 
 ---
 
