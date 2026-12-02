@@ -1,7 +1,7 @@
 ---
 bài: 7
 học: service thứ hai, Toggle tự viết, dùng lại khuôn controlled
-trạng thái: chưa làm
+trạng thái: đang làm
 ---
 
 # Bài 7: Công tắc Wi-Fi
@@ -146,6 +146,7 @@ Giống `Array.find` của JS: trả về phần tử **đầu tiên** thoả đ
 - [ ] Gạt công tắc → Wi-Fi tắt/bật thật; `nmcli radio wifi off/on` → công tắc tự gạt
 - [ ] Wi-Fi đã bật lại sau khi thử
 - [ ] Không gạch đỏ (gạch vàng `values` thì được); terminal `qs` không có `ERROR`
+  (Dòng `WARN: Quickshell was built against Qt 6.12.0…` là do bản cập nhật hệ thống ngày 2026-12-02, không phải lỗi của bạn. Nó tự hết khi Arch đóng gói lại Quickshell.)
 
 ---
 
