@@ -9,14 +9,13 @@ Rectangle {
 
     // Property
     property real value: 0      // 0.0 .. 1.0, set by the owner.
-    signal moved(real value)    // "the user wants this value.
-    property bool dimmed: false
+    signal moved(real value)    // "the user wants this value".
 
     // Styles
     implicitWidth: 240
     implicitHeight: 8
     radius: height / 2
-    color: dimmed ? Theme.textMuted : Qt.lighter(Theme.bg, 1.6)
+    color: Qt.lighter(Theme.bg, 1.6)
 
     Rectangle {
         // the filled part.
@@ -24,7 +23,7 @@ Rectangle {
         width: root.width * root.value
         height: parent.height
         radius: parent.radius
-        color: root.dimmed ? root.color : Theme.accent
+        color: root.enabled ? Theme.accent : Theme.textMuted
     }
 
     Rectangle {
@@ -44,9 +43,7 @@ Rectangle {
 
         function pick(x: real): void {
             // x counts from the grab area's edge, 8px left of the bar.
-            if (!root.dimmed) {
-                root.moved(Math.max(0, Math.min(1, (x - 8) / root.width)));
-            }
+            root.moved(Math.max(0, Math.min(1, (x - 8) / root.width)));
         }
 
         onPressed: mouse => pick(mouse.x)

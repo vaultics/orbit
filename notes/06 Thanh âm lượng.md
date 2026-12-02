@@ -1,7 +1,7 @@
 ---
 bài: 6
 học: service, Pipewire, Slider tự viết, luồng dữ liệu một chiều
-trạng thái: xong (câu hỏi chưa trả lời)
+trạng thái: xong
 ---
 
 # Bài 6: Thanh âm lượng
@@ -208,17 +208,20 @@ Ghép lại: `sink?.audio?.volume ?? 0` = "âm lượng nếu đã có, chưa c�
 ## 4. Câu hỏi
 
 1. Ở Bước 6, vì sao Slider **báo** `moved` thay vì tự viết `root.value = ...`? Điều gì sẽ hỏng khi bấm phím âm lượng sau khi đã kéo? (Thử: gán `root.value = ...` trong `pick`, kéo, rồi bấm phím âm lượng.)
+	1. Vì báo moved cho phép Slider nhận được tín hiệu giá trị tham số được truyền vào và từ đó nó thực hiện function để thực hiện toán và thay đổi giá trị âm thanh và các tính năng liên quan, vậy khi sau khi chuyển thành root.value thì nó đang lấy giá trị mặc định được khai báo hoặc giá trị âm thanh hiện tại ví dụ 0.5 thì khi chạy có kéo thanh như thế nào thì giá trị âm thanh vẫn đứng yên.
 2. Bỏ `PwObjectTracker` trong `Audio.qml` thì sao? Thử rồi ghi lại.
+	1. Nếu bỏ đi thì Audio không lấy được dữ liệu âm thanh hiện tại của hệ thống.
 3. `services/` và `components/` khác nhau ở điểm nào? Mỗi thư mục được phép `import` cái gì?
+	1. services/ và components/ khác ở chỗ 1 cái thì xử lý dịch vụ dữ liệu và logic của chức năng liên quan còn 1 cái thì xử lý giao diện hiển thị lên màn hình và có hook những xử lý từ services/
 
 ---
 
 ## 5. Tự kiểm tra
 
-- [ ] Bảng clock và power không bị sửa
-- [ ] Số % khớp với `wpctl get-volume @DEFAULT_AUDIO_SINK@` (chạy trong terminal)
-- [ ] Bấm phím âm lượng → thanh và số đổi; kéo thanh → loa đổi
-- [ ] Không gạch đỏ trong nvim; terminal `qs` không có `WARN`/`ERROR` mới (trừ `atspi`)
+- [x] Bảng clock và power không bị sửa
+- [x] Số % khớp với `wpctl get-volume @DEFAULT_AUDIO_SINK@` (chạy trong terminal)
+- [x] Bấm phím âm lượng → thanh và số đổi; kéo thanh → loa đổi
+- [x] Không gạch đỏ trong nvim; terminal `qs` không có `WARN`/`ERROR` mới (trừ `atspi`)
 
 ---
 
@@ -247,3 +250,61 @@ Ghép lại: `sink?.audio?.volume ?? 0` = "âm lượng nếu đã có, chưa c�
 - Comment còn 2 lỗi nhỏ: `the user want` → `the user wants`; `"the user wants this value.` thiếu dấu `"` đóng.
 - `shell.qml`: `//PowerPanel {}` nên có dấu cách `// PowerPanel {}` cho đều với dòng clock.
 
+
+---
+
+## 8. Phần còn nợ (2026-12-02)
+
+Hai việc: trả lời 3 câu hỏi ở mục 4, rồi làm gọn phần UX bạn tự thêm theo góp ý ở mục 7.
+
+### Phần A: trả lời câu hỏi
+
+Trả lời ngắn câu 1, 2, 3 ở mục 4, mỗi câu 1–3 dòng, ghi vào mục 6 "Ghi chú của bạn" hoặc gửi trong chat. Câu 1 và 2 có phần "thử": làm thử thật rồi ghi lại điều bạn thấy, xong thì trả code về như cũ.
+
+### Phần B: dùng `enabled` thay cho `dimmed`
+
+Ý tưởng: QML đã có sẵn công tắc `enabled` cho mọi `Item`. Tắt nó thì mọi `MouseArea` bên trong tự ngừng nhận chuột, nên không cần tự viết `if` chặn kéo nữa.
+
+- [x] **Bước 1.** Mở `src/modules/control/ControlPanel.qml`. Trong `Slider { }`, thay dòng `dimmed: Audio.muted` bằng `enabled: !Audio.muted`.
+  Lưu: terminal `qs` báo lỗi vì Slider còn dùng `dimmed` ở chỗ khác. Bình thường, bước sau sửa tiếp.
+- [x] **Bước 2.** Mở `src/components/Slider.qml`. Xoá dòng `property bool dimmed: false`.
+- [x] **Bước 3.** Trong `pick`, bỏ khối `if (!root.dimmed) { ... }`, chỉ giữ lại dòng `root.moved(...)` bên trong.
+- [x] **Bước 4.** Rãnh (thân `Rectangle` gốc) luôn giữ màu cũ: `color: Qt.lighter(Theme.bg, 1.6)`.
+- [x] **Bước 5.** Phần đầy (`id: slide`) đổi màu theo `enabled`: `color: root.enabled ? Theme.accent : Theme.textMuted`.
+  Lưu và bấm phím mute: phần đầy thành xám nhưng vẫn thấy dài bao nhiêu (mức âm lượng). Kéo thì không được, con trỏ không còn hình bàn tay. Bấm mute lần nữa: mọi thứ trở lại.
+  *Câu hỏi:* vì sao con trỏ không còn hình bàn tay, dù bạn không sửa dòng `cursorShape`?
+
+### Phần C: dọn chữ
+
+- [x] **Bước 6.** Sửa comment trong `Slider.qml`: `the user want` → `the user wants`, và thêm dấu `"` đóng ở `"the user wants this value."`.
+- [x] **Bước 7.** Trong `src/shell.qml`: `//PowerPanel {}` → `// PowerPanel {}`.
+
+Xong thì chạy `qmllint` (hoặc xem nvim không có gạch đỏ) và báo để chấm.
+
+---
+
+## 9. Chấm phần còn nợ (2026-12-02)
+
+> [!success] Đạt. Phần B và C đúng cả 7 bước, qmllint không báo gì. Câu hỏi: câu 2 đúng, câu 1 và 3 đúng một nửa, đọc phần sửa bên dưới.
+
+**Câu 1: đúng một nửa.**
+- Đúng: kéo thanh thì loa đứng yên, vì không còn ai báo cho `Audio`.
+- Chưa đúng chiều: Slider không *nhận* tín hiệu, mà *phát* tín hiệu `moved`. Người *nhận* là chủ của nó (`ControlPanel`), và chủ quyết định gọi `Audio.setVolume`.
+- Phần còn thiếu (chỗ "hỏng" mà câu hỏi muốn bạn thấy): `ControlPanel` viết `value: Audio.volume`, đó là một **binding**, một sợi dây nối. Lệnh gán `root.value = ...` **cắt đứt sợi dây đó**. Từ lúc ấy bấm phím âm lượng, `Audio.volume` đổi nhưng thanh **đứng im mãi**, vì không còn dây nối. Đây là lý do Slider chỉ được *báo*, không được tự gán: dữ liệu chỉ chảy một chiều, từ `Audio` xuống thanh.
+
+**Câu 2: đúng.** Nói rõ hơn: Quickshell chỉ cập nhật âm lượng và mute của những node có người "theo dõi" bằng `PwObjectTracker`. Bỏ nó thì `sink.audio.volume` không có dữ liệu thật: thanh hiện 0% và không chạy theo phím.
+
+**Câu 3: đúng phần vai trò, sai phần import.**
+- Đúng: `services/` lo dữ liệu và logic, `components/` lo giao diện.
+- Sai: `components/` **không** gắn với `services/`. `Slider.qml` không hề `import qs.services`, nó chỉ biết `value` mà chủ đưa vào. Việc nối hai bên là của `modules/`: `ControlPanel.qml` import cả hai rồi viết `value: Audio.volume`.
+- Quy tắc import:
+  - `services/` không import giao diện.
+  - `components/` chỉ import `qs.config` (Theme).
+  - `modules/` import cả `qs.services` và `qs.components`.
+- Nhờ vậy, `Slider` dùng lại được cho độ sáng hay bất cứ thứ gì khác, không dính chặt vào âm thanh.
+
+**Câu hỏi thêm ở Bước 5 (con trỏ):** bạn chưa trả lời. Đáp án: `enabled: false` truyền xuống mọi con, nên `MouseArea` cũng bị tắt. `MouseArea` tắt thì không nhận chuột rê qua, và `cursorShape` của nó không được áp dụng.
+
+**Code:**
+- Đúng hết: `enabled: !Audio.muted`, rãnh giữ màu, phần đầy đổi màu, bỏ `if`, sửa comment, căn đều các comment trong `shell.qml`.
+- `Button.qml` (ngoài đề): đưa `baseColor` xuống dưới `signal` là gọn. Nhưng dòng `color` gộp 3 trường hợp `? :` vào một dòng thì khó đọc hơn bản cũ 3 dòng. Nếu do trình format tự gộp thì không sao, còn tự viết thì nên để mỗi trường hợp một dòng.

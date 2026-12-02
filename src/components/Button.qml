@@ -11,17 +11,16 @@ Rectangle {
     property string text: "Button"
     property bool primary: false
 
-    // --- Color config ---
-    property color baseColor: root.primary ? Theme.accent : Qt.lighter(Theme.bg, 1.4)
     // --- what it tells its users (its "events") ---
     signal clicked
+
+    // --- Color config ---
+    property color baseColor: root.primary ? Theme.accent : Qt.lighter(Theme.bg, 1.4)
 
     implicitWidth: label.implicitWidth + 32
     implicitHeight: label.implicitHeight + 16
     radius: Theme.radius / 2
-    color: mouse.pressed ? Qt.darker(root.baseColor, 1.2)
-         : mouse.containsMouse ? Qt.lighter(root.baseColor, 1.2)
-         : root.baseColor
+    color: mouse.pressed ? Qt.darker(root.baseColor, 1.2) : mouse.containsMouse ? Qt.lighter(root.baseColor, 1.2) : root.baseColor
 
     Text {
         id: label

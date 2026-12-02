@@ -28,7 +28,7 @@ PanelWindow {
             Slider {
                 value: Audio.volume
                 onMoved: v => Audio.setVolume(Math.round(v * 20) / 20)
-                dimmed: Audio.muted
+                enabled: !Audio.muted
             }
         }
     }

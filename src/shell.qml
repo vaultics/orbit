@@ -14,7 +14,7 @@ import qs.modules.power
 import qs.modules.control
 
 ShellRoot {
-    // ClockPanel {}   // lessons 1-4
-    //PowerPanel {}      // lesson 5
-    ControlPanel {}   // lesson 6
+    // ClockPanel {}    // lessons 1-4
+    // PowerPanel {}    // lesson 5
+    ControlPanel {}     // lesson 6
 }
