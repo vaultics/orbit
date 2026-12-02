@@ -317,11 +317,11 @@ Mục tiêu: giống GNOME và KDE. Đang tắt tiếng mà kéo thanh thì loa 
 
 Ý tưởng: `enabled: false` nghĩa là "không cho bấm". Giờ ta muốn **vẫn cho kéo**, chỉ **trông** khác đi. Vì vậy quay lại dùng một prop chỉ lo màu (`dimmed`), còn việc bật loa lại thì giao cho service `Audio`.
 
-- [ ] **Bước 1.** Mở `src/services/Audio.qml`. Trong `setVolume`, ngay dưới dòng `root.sink.audio.volume = ...` (vẫn bên trong `if`), thêm: `root.sink.audio.muted = false;`
+- [x] **Bước 1.** Mở `src/services/Audio.qml`. Trong `setVolume`, ngay dưới dòng `root.sink.audio.volume = ...` (vẫn bên trong `if`), thêm: `root.sink.audio.muted = false;`
   Comment gợi ý: `// changing the volume unmutes, like GNOME and KDE`
-- [ ] **Bước 2.** Mở `src/components/Slider.qml`. Dưới dòng `signal moved`, thêm lại: `property bool dimmed: false` kèm comment `// only the look: still draggable`.
-- [ ] **Bước 3.** Cũng trong `Slider.qml`, phần đầy (`id: slide`) đổi theo `dimmed` thay vì `enabled`: `color: root.dimmed ? Theme.textMuted : Theme.accent`.
-- [ ] **Bước 4.** Mở `src/modules/control/ControlPanel.qml`. Trong `Slider { }`, thay `enabled: !Audio.muted` bằng `dimmed: Audio.muted`.
+- [x] **Bước 2.** Mở `src/components/Slider.qml`. Dưới dòng `signal moved`, thêm lại: `property bool dimmed: false` kèm comment `// only the look: still draggable`.
+- [x] **Bước 3.** Cũng trong `Slider.qml`, phần đầy (`id: slide`) đổi theo `dimmed` thay vì `enabled`: `color: root.dimmed ? Theme.textMuted : Theme.accent`.
+- [x] **Bước 4.** Mở `src/modules/control/ControlPanel.qml`. Trong `Slider { }`, thay `enabled: !Audio.muted` bằng `dimmed: Audio.muted`.
   Lưu và thử:
   - Bấm phím mute: phần đầy thành xám, chữ có `(muted)`, con trỏ vẫn là bàn tay.
   - Kéo thanh: loa kêu lại, phần đầy về màu hồng, chữ `(muted)` biến mất.
@@ -329,4 +329,6 @@ Mục tiêu: giống GNOME và KDE. Đang tắt tiếng mà kéo thanh thì loa 
 
 *Câu hỏi:*
 1. Vì sao dòng bỏ tắt tiếng nằm trong `Audio.setVolume` mà không nằm trong `onMoved` của `ControlPanel`? Gợi ý: sau này còn ai khác gọi `setVolume`?
+	   Nếu đặt nằm trong onMoved của ControlPanel thì nếu sau này cần dùng services này mà có hành vi mẫu yêu cầu tương tự thì buộc phải code thêm lại và lúc này code bị duplicate phình ra vô nghĩa.
 2. Ở mục 8 ta bỏ `dimmed` để dùng `enabled`, giờ lại thêm `dimmed`. Mỗi cái dùng khi nào?
+	1. nếu bỏ dimmed ra dùng enabled thì nó sẽ bật tắt vô hiệu hóa toàn bộ Slider mà không xử lý những tính năng đặc trưng riêng.

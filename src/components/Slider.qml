@@ -8,8 +8,9 @@ Rectangle {
     id: root
 
     // Property
-    property real value: 0      // 0.0 .. 1.0, set by the owner.
-    signal moved(real value)    // "the user wants this value".
+    property real value: 0          // 0.0 .. 1.0, set by the owner.
+    signal moved(real value)        // "the user wants this value".
+    property bool dimmed: false     // only the look: still draggable.
 
     // Styles
     implicitWidth: 240
@@ -23,7 +24,7 @@ Rectangle {
         width: root.width * root.value
         height: parent.height
         radius: parent.radius
-        color: root.enabled ? Theme.accent : Theme.textMuted
+        color: root.dimmed ? Theme.textMuted : Theme.accent
     }
 
     Rectangle {

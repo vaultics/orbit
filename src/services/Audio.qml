@@ -16,6 +16,7 @@ Singleton {
     function setVolume(v: real): void {
         if (root.sink?.audio) {
             root.sink.audio.volume = Math.max(0, Math.min(1, v));
+            root.sink.audio.muted = false   // changing the volume unmutes, like Gnome and KDE
         }
     }
 
