@@ -16,8 +16,12 @@ Singleton {
     function setVolume(v: real): void {
         if (root.sink?.audio) {
             root.sink.audio.volume = Math.max(0, Math.min(1, v));
-            root.sink.audio.muted = false   // changing the volume unmutes, like Gnome and KDE
+            root.sink.audio.muted = false;   // changing the volume unmutes, like Gnome and KDE
         }
+    }
+
+    function setMuted(m: bool): void {
+        root.sink.audio.muted = m;
     }
 
     // Without this, Pipewire does not send volume data for the sink.

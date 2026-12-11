@@ -3,6 +3,7 @@ import Quickshell
 import qs.config
 import qs.components
 import qs.services
+import QtQuick.Layouts
 
 PanelWindow {
     id: root
@@ -15,20 +16,44 @@ PanelWindow {
         color: Theme.bg
         radius: Theme.radius
 
-        Column {
+        ColumnLayout {
             id: content
             anchors.centerIn: parent
             spacing: 12
 
-            Text {
-                color: Theme.text
-                text: "Volume " + Math.round(Audio.volume * 100) + "%" + (Audio.muted ? " (muted)" : "")
+            RowLayout {
+
+                Text {
+                    Layout.fillWidth: true
+                    color: Theme.text
+                    text: "Volume " + Math.round(Audio.volume * 100) + "%" + (Audio.muted ? " (muted)" : "")
+                }
+
+                Slider {
+                    value: Audio.volume
+                    onMoved: v => Audio.setVolume(Math.round(v * 20) / 20)
+                    dimmed: Audio.muted
+                }
+
+                Toggle {
+                    checked: Audio.muted
+                    onToggle: m => Audio.setMuted(m)
+                }
             }
 
-            Slider {
-                value: Audio.volume
-                onMoved: v => Audio.setVolume(Math.round(v * 20) / 20)
-                dimmed: Audio.muted
+            RowLayout {
+                spacing: 12
+
+                Text {
+                    Layout.fillWidth: true
+                    color: Theme.text
+                    text: "Wifi: " + (!Network.wifiOn ? "Off" : !Network.connected ? "Not connected" : Network.ssid)
+                }
+
+                Toggle {
+                    checked: Network.wifiOn
+                    onToggle: c => Network.setWifi(c)
+                }
             }
         }
     }
