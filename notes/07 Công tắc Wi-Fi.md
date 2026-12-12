@@ -1,7 +1,7 @@
 ---
 bài: 7
 học: service thứ hai, Toggle tự viết, dùng lại khuôn controlled
-trạng thái: đang làm
+trạng thái: xong
 ---
 
 # Bài 7: Công tắc Wi-Fi

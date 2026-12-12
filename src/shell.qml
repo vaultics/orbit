@@ -12,9 +12,28 @@ import Quickshell
 import qs.modules.clock
 import qs.modules.power
 import qs.modules.control
+import Quickshell.Io
 
 ShellRoot {
     // ClockPanel {}    // lessons 1-4
     // PowerPanel {}    // lesson 5
-    ControlPanel {}     // lesson 6
+    ControlPanel {
+        id: panel
+    }     // lesson 6
+
+    IpcHandler {
+        target: "control"
+
+        function toggle(): void {
+            panel.shown = !panel.shown;
+        }
+
+        function open(): void {
+            panel.shown = true
+        }
+
+        function close(): void {
+            panel.shown = false
+        }
+    }
 }

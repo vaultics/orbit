@@ -16,6 +16,12 @@ Rectangle {
     radius: height / 2
     color: checked ? Theme.accent : Qt.lighter(Theme.bg, 1.6)
 
+    Behavior on color {
+        ColorAnimation {
+            duration: 120
+        }
+    }
+
     Rectangle {
         id: knob
 
@@ -26,6 +32,12 @@ Rectangle {
         y: 3
         x: root.checked ? (root.width - width - 3) : 3
         color: Theme.text
+
+        Behavior on x {
+            NumberAnimation {
+                duration: 120
+            }
+        }
     }
 
     MouseArea {

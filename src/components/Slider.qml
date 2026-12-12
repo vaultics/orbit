@@ -19,12 +19,18 @@ Rectangle {
     color: Qt.lighter(Theme.bg, 1.6)
 
     Rectangle {
-        // the filled part.
+        // The filled part.
         id: slide
         width: root.width * root.value
         height: parent.height
         radius: parent.radius
         color: root.dimmed ? Theme.textMuted : Theme.accent
+
+        Behavior on width {
+            NumberAnimation {
+                duration: 120
+            }
+        }
     }
 
     Rectangle {
@@ -34,7 +40,7 @@ Rectangle {
         radius: width / 2
         color: slide.color
         anchors.verticalCenter: parent.verticalCenter
-        x: root.width * root.value - width / 2  // x = left edge, relative to the bar.
+        x: slide.width - width / 2 // x = left edge, relative to the bar.
     }
 
     MouseArea {

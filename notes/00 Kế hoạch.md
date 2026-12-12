@@ -44,8 +44,8 @@ Quy tắc:
 | 4 | Component `Button` tự viết | component, `signal`, `MouseArea`, `Row`, `Column`, `FontMetrics` | [x] |
 | 5 | [[05 Hàng nút nguồn\|Hàng nút nguồn]] | `Repeater`, `required property`, `execDetached`, singleton dữ liệu | [x] |
 | 6 | [[06 Thanh âm lượng\|Thanh âm lượng]] | service `Audio` (Pipewire) + `Slider` | [x] |
-| 7 | [[07 Công tắc Wi-Fi\|Công tắc Wi-Fi]] | service `Network` + `Toggle` | [ ] |
-| 8 | [[08 Phím tắt và hiệu ứng\|Phím tắt mở/đóng, hiệu ứng]] | IPC, `Keys`, animation | [ ] |
+| 7 | [[07 Công tắc Wi-Fi\|Công tắc Wi-Fi]] | service `Network` + `Toggle` | [x] |
+| 8 | [[08 Phím tắt và hiệu ứng\|Phím tắt mở/đóng, hiệu ứng]] | IPC, `Keys`, animation | [x] |
 | 9 | **Tổng kết:** tự viết lại power menu của hệ thống, thay bản trong dotfiles | `Keys`, cửa sổ phủ màn hình, `FileView` (màu matugen) | [ ] |
 
 Nguyên tắc: mỗi bài một khái niệm; tự gõ code; chữ trên giao diện bằng tiếng Anh.

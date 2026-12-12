@@ -4,17 +4,47 @@ import qs.config
 import qs.components
 import qs.services
 import QtQuick.Layouts
+import Quickshell.Wayland
 
 PanelWindow {
     id: root
+
+    // Properties
+    property bool shown: true
+    visible: root.shown || background.opacity > 0
+
+    // Styles
     color: "transparent"
     implicitWidth: content.implicitWidth + 50
     implicitHeight: content.implicitHeight + 50
 
+    // Key configs
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+
     Rectangle {
+        id: background
+
+        // Styles
         anchors.fill: parent
         color: Theme.bg
         radius: Theme.radius
+        opacity: root.shown ? 1 : 0
+        Behavior on opacity {
+            NumberAnimation {
+                duration: 120
+            }
+        }
+
+        // Key binding configs
+        focus: true
+        Keys.onEscapePressed: root.shown = false
+        Keys.onUpPressed: Audio.setVolume(Math.round((Audio.volume + 0.05) * 20) / 20)
+        Keys.onDownPressed: Audio.setVolume(Math.round((Audio.volume - 0.05) * 20) / 20)
+        Keys.onPressed: event => {
+            if (event.key === Qt.Key_M) {
+                Audio.setMuted(!Audio.muted);
+            }
+        }
 
         ColumnLayout {
             id: content
