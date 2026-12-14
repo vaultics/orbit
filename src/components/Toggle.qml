@@ -31,8 +31,7 @@ Rectangle {
         radius: width / 2
         y: 3
         x: root.checked ? (root.width - width - 3) : 3
-        color: Theme.text
-
+        color: root.checked ? Theme.accentText : Theme.text
         Behavior on x {
             NumberAnimation {
                 duration: 120

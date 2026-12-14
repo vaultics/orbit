@@ -1,18 +1,51 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 Singleton {
-    // Colors
-    readonly property color bg:         "#1e1e2e"
-    readonly property color text:       "white"
-    readonly property color textMuted:  "gray"
-    readonly property color accent:     "hotpink"
+    id: root
+    // qmlformat off
+
+    // Color: from the wallpaper (Mutagen). The second value is used when the file is missing.
+    readonly property color bg:         root.pick("bg", "#111318")
+    readonly property color surface:    root.pick("surface", "#272a2f")
+    readonly property color text:       root.pick("text", "#e1e2e9")
+    readonly property color textMuted:  root.pick("text-muted", "#c3c3cf")
+    readonly property color accent:     root.pick("primary", "#a4c9fe")
+    readonly property color accentText: root.pick("on-primary", "#00315c")
+    readonly property color danger:     root.pick("urgent", "#ffb4ab")
+    readonly property color dangerText: root.pick("on-urgent", "#690005")
+    readonly property color divider:    root.pick("divider", "#43474e")
+    readonly property color scrim:      Qt.alpha(root.bg, 0.5) // the veil behind a fullscreen panel
 
     // Sizes
     readonly property int sizeClock:    48
+    readonly property int sizeDisplay:  40
+    readonly property int sizeTitle:    18
     readonly property int sizeSmall:    16
+    readonly property int sizeBody:     14
+    readonly property int sizeBar:      13
 
     // Styles
     readonly property int radius:       16
+    readonly property int radiusLg:     28
+    readonly property string fontText:  "Google Sans Flex"
+    readonly property string fontIcon:  "FiraCode Nerd Font"
+
+    // qmlformat on
+
+    // Find the line "name: #rrggbb" in the file and return its color.
+    function pick(name: string, fallback: string): string {
+        const found = file.text().match(new RegExp("^\\s*" + name + ":\\s*(#[0-9a-fA-F]{6})", "m"));
+        return found ? found[1] : fallback;
+    }
+
+    FileView {
+        id: file
+        path: Quickshell.env("HOME") + "/.config/rofi/colors.rasi"
+        blockLoading: true              // read the file before the first frame
+        watchChanges: true              // tell us when the file changes...
+        onFileChanged: file.reload()    //...then read it again
+    }
 }

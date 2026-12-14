@@ -26,7 +26,7 @@ Rectangle {
         id: label
         anchors.centerIn: parent
         text: root.text
-        color: Theme.text
+        color: root.primary ? Theme.accentText : Theme.text
         font.pixelSize: Theme.sizeSmall
     }
 

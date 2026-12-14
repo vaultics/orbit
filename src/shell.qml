@@ -16,7 +16,6 @@ import Quickshell.Io
 
 ShellRoot {
     // ClockPanel {}    // lessons 1-4
-    // PowerPanel {}    // lesson 5
     ControlPanel {
         id: panel
     }     // lesson 6

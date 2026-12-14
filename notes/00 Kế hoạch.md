@@ -18,7 +18,8 @@ src/
 ├── shell.qml                ← file chính DUY NHẤT: chỉ liệt kê các bảng
 ├── config/Theme.qml         ← màu, cỡ chữ (singleton)
 ├── components/              ← đồ vẽ dùng chung: Button, Slider, Toggle
-├── services/                ← dữ liệu dùng chung: Audio, Network (không vẽ)
+├── services/                ← dữ liệu dùng chung: Audio, Network, Sound (không vẽ)
+├── assets/sounds/           ← file âm thanh (bài 9)
 └── modules/                 ← mỗi bảng một thư mục
     ├── clock/ClockPanel.qml         ← bài 1–4
     ├── power/PowerPanel.qml, Actions.qml   ← bài 5
@@ -48,10 +49,19 @@ Quy tắc:
 | 6 | [[06 Thanh âm lượng\|Thanh âm lượng]] | service `Audio` (Pipewire) + `Slider` | [x] |
 | 7 | [[07 Công tắc Wi-Fi\|Công tắc Wi-Fi]] | service `Network` + `Toggle` | [x] |
 | 8 | [[08 Phím tắt và hiệu ứng\|Phím tắt mở/đóng, hiệu ứng]] | IPC, `Keys`, animation | [x] |
-| 9 | [[09 Power menu\|**Power menu thật**]]: thay bản trong dotfiles, gắn vào SUPER+Esc | cửa sổ phủ màn hình, `FileView` (màu matugen) | [ ] |
+| 9 | [[09 Power menu\|**Power menu thật**]]: thay bản trong dotfiles, gắn vào SUPER+Esc | cửa sổ phủ màn hình, `FileView` (màu matugen), hỏi lại, âm thanh | [ ] |
 | 10 | [[10 Thanh trạng thái\|Thanh trạng thái]]: mỗi màn hình một thanh, chạy cạnh Waybar | `Variants`, `default property`, `Process` | [ ] |
+| 11 | Nền sáng / tối: một công tắc đổi cả hệ thống (viết sau bài 10) | Matugen `--mode`, `gsettings` | [ ] |
+| 12 | Đa ngôn ngữ Anh / Việt (viết sau bài 11) | service `I18n`, `JSON.parse`, hàm `tr()` | [ ] |
 
 Nguyên tắc: mỗi bài một khái niệm; tự gõ code; chữ trên giao diện bằng tiếng Anh.
+
+Chuẩn bị sẵn cho bài 11 và 12, áp dụng từ bài 9:
+- **Không viết mã màu ngoài `Theme.qml`.** Mọi màu lấy từ Matugen, kể cả lớp phủ (`Theme.scrim`).
+- **Viết nguyên câu, chỗ thay đổi để `%1`:** `"Up %1 min".arg(minutes)`, không ghép `"Up " + minutes + " min"`.
+- Tiếng Anh là chữ gốc nằm trong code, bản dịch nằm ở file riêng.
+
+Phạm vi bài 11: orbit đổi theo tự động. Phần việc chính là `bin/colors` trong dotfiles (đang cố định `MODE=dark`) và từng ứng dụng: GTK, Qt, kitty, Firefox, rofi, Waybar, swaync, hyprlock.
 
 ## Chuyển dotfiles sang QML (song song, mỗi bước thay thế và gỡ bản cũ)
 
