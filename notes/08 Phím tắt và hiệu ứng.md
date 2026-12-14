@@ -6,7 +6,7 @@ trạng thái: xong
 
 # Bài 8: Phím tắt và hiệu ứng
 
-← [[07 Công tắc Wi-Fi|Bài 7]] · [[00 Kế hoạch|Kế hoạch]] · Bài sau: Bài 9 (tổng kết: power menu)
+← [[07 Công tắc Wi-Fi|Bài 7]] · [[00 Kế hoạch|Kế hoạch]] · Bài sau: [[09 Power menu|Bài 9]]
 
 > [!abstract] Mục tiêu
 > Bảng điều khiển (bài 6–7) trở thành một bảng dùng được thật:

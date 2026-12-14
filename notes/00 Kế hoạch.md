@@ -22,7 +22,9 @@ src/
 └── modules/                 ← mỗi bảng một thư mục
     ├── clock/ClockPanel.qml         ← bài 1–4
     ├── power/PowerPanel.qml, Actions.qml   ← bài 5
-    └── control/ControlPanel.qml     ← bài 6–8
+    ├── control/ControlPanel.qml     ← bài 6–8
+    ├── power/PowerMenu.qml, Tile.qml, Actions.qml   ← bài 9
+    └── bar/Bar.qml, Workspaces.qml  ← bài 10
 ```
 
 Quy tắc:
@@ -46,7 +48,8 @@ Quy tắc:
 | 6 | [[06 Thanh âm lượng\|Thanh âm lượng]] | service `Audio` (Pipewire) + `Slider` | [x] |
 | 7 | [[07 Công tắc Wi-Fi\|Công tắc Wi-Fi]] | service `Network` + `Toggle` | [x] |
 | 8 | [[08 Phím tắt và hiệu ứng\|Phím tắt mở/đóng, hiệu ứng]] | IPC, `Keys`, animation | [x] |
-| 9 | **Tổng kết:** tự viết lại power menu của hệ thống, thay bản trong dotfiles | `Keys`, cửa sổ phủ màn hình, `FileView` (màu matugen) | [ ] |
+| 9 | [[09 Power menu\|**Power menu thật**]]: thay bản trong dotfiles, gắn vào SUPER+Esc | cửa sổ phủ màn hình, `FileView` (màu matugen) | [ ] |
+| 10 | [[10 Thanh trạng thái\|Thanh trạng thái]]: mỗi màn hình một thanh, chạy cạnh Waybar | `Variants`, `default property`, `Process` | [ ] |
 
 Nguyên tắc: mỗi bài một khái niệm; tự gõ code; chữ trên giao diện bằng tiếng Anh.
 
@@ -57,5 +60,5 @@ Nguyên tắc: mỗi bài một khái niệm; tự gõ code; chữ trên giao di
 3. [ ] Clipboard, timer, calc
 4. [ ] Launcher
 5. [ ] OSD + thông báo (thay swaync)
-6. [ ] Thanh trạng thái (thay Waybar)
+6. [ ] Thanh trạng thái (thay Waybar): làm ngay sau bài 10, danh sách việc còn thiếu nằm cuối [[10 Thanh trạng thái|bài 10]]
 - Giữ hyprlock. Về sau: một template matugen JSON cho Quickshell thay vì đọc `rofi/colors.rasi`.
