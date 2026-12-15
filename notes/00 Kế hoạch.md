@@ -21,9 +21,7 @@ src/
 ├── services/                ← dữ liệu dùng chung: Audio, Network, Sound (không vẽ)
 ├── assets/sounds/           ← file âm thanh (bài 9)
 └── modules/                 ← mỗi bảng một thư mục
-    ├── clock/ClockPanel.qml         ← bài 1–4
-    ├── power/PowerPanel.qml, Actions.qml   ← bài 5
-    ├── control/ControlPanel.qml     ← bài 6–8
+    ├── (clock/, control/: bài 1–8, đã xoá ở bài 9, git vẫn giữ)
     ├── power/PowerMenu.qml, Tile.qml, Actions.qml   ← bài 9
     └── bar/Bar.qml, Workspaces.qml  ← bài 10
 ```

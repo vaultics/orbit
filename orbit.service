@@ -1,0 +1,16 @@
+# orbit as a systemd user service: starts with the graphical session (Hyprland),
+# comes back by itself if it crashes. install.sh copies it to ~/.config/systemd/user/.
+# Log: journalctl --user -u orbit   (or: qs log -c orbit)
+[Unit]
+Description=orbit, my Quickshell desktop shell
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+ExecStart=/usr/bin/qs -c orbit
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

@@ -9,30 +9,20 @@
 //   qs.modules.x   -> modules/x/   (one folder per panel)
 import QtQuick
 import Quickshell
-import qs.modules.clock
 import qs.modules.power
-import qs.modules.control
 import Quickshell.Io
 
 ShellRoot {
-    // ClockPanel {}    // lessons 1-4
-    ControlPanel {
-        id: panel
-    }     // lesson 6
+
+    PowerMenu {
+        id: power
+    }
 
     IpcHandler {
-        target: "control"
+        target: "power"
 
         function toggle(): void {
-            panel.shown = !panel.shown;
-        }
-
-        function open(): void {
-            panel.shown = true
-        }
-
-        function close(): void {
-            panel.shown = false
+            power.toggle();
         }
     }
 }

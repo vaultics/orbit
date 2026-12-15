@@ -11,7 +11,7 @@ Singleton {
     readonly property color bg:         root.pick("bg", "#111318")
     readonly property color surface:    root.pick("surface", "#272a2f")
     readonly property color text:       root.pick("text", "#e1e2e9")
-    readonly property color textMuted:  root.pick("text-muted", "#c3c3cf")
+    readonly property color textMuted:  root.pick("text-muted", "#c3c6cf")
     readonly property color accent:     root.pick("primary", "#a4c9fe")
     readonly property color accentText: root.pick("on-primary", "#00315c")
     readonly property color danger:     root.pick("urgent", "#ffb4ab")
@@ -43,7 +43,7 @@ Singleton {
 
     FileView {
         id: file
-        path: Quickshell.env("HOME") + "/.config/rofi/colors.rasi"
+        path: Config.colorsFile
         blockLoading: true              // read the file before the first frame
         watchChanges: true              // tell us when the file changes...
         onFileChanged: file.reload()    //...then read it again

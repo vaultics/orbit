@@ -20,9 +20,13 @@ Bài này dài, chia làm 6 phần. Xong phần nào nghỉ ở đó cũng đư�
 
 Thư mục sau bài này:
 ```
+orbit/install.sh                 ← mới: bộ cài
+orbit/hyprland.lua               ← mới: phím và luật blur của orbit
+orbit/orbit.service              ← mới: tự chạy khi đăng nhập
 src/
 ├── assets/sounds/               ← mới: file âm thanh
 ├── config/Theme.qml             ← sửa: màu lấy từ hình nền, font mới
+├── config/Config.qml            ← mới: đường dẫn và công tắc
 ├── services/Sound.qml           ← mới: phát âm thanh
 └── modules/power/
     ├── Actions.qml              ← sửa: 8 việc, lệnh thật
@@ -316,7 +320,7 @@ Web: giống `fs.readFile` cộng `fs.watch`.
   ```
   `open` chọn màn hình đang dùng rồi mới hiện bảng, vì máy bạn có nhiều màn hình. `focusedName` phải là một property: Quickshell chỉ bắt đầu hỏi Hyprland khi có ai đó đọc, nên đọc sẵn từ đầu thì lúc mở đã có kết quả.
 
-- [ ] **Bước 6. Nội dung.** Thay dòng comment `Step 6` bằng:
+- [x] **Bước 6. Nội dung.** Thay dòng comment `Step 6` bằng:
   ```qml
   Item {
       id: content
@@ -375,7 +379,7 @@ Web: giống `fs.readFile` cộng `fs.watch`.
 
   `Theme.scrim` là màu nền trong suốt một nửa, không phải màu đen cố định. Nhờ vậy sau này chuyển sang nền sáng, chữ tối vẫn đọc được. Phần nhoè phía sau do Hyprland lo, vì cửa sổ mang tên `power-menu` và tên này đã có luật blur trong dotfiles.
 
-- [ ] **Bước 7. Nối vào shell.** Trong `shell.qml`:
+- [x] **Bước 7. Nối vào shell.** Trong `shell.qml`:
   - thêm `PowerMenu { id: power }`;
   - thêm một `IpcHandler` thứ hai, `target: "power"`, có hàm `toggle` gọi `power.toggle()`;
   - trong `ControlPanel.qml`, đổi `shown` mặc định thành `false`, để bảng điều khiển không tự hiện khi shell chạy.
@@ -447,7 +451,7 @@ Web: giống `fs.readFile` cộng `fs.watch`.
 - [ ] **Bước 10. Bấm hai lần.** Trong `PowerMenu`:
   1. Thêm property dưới `current`: `property int armed: -1              // index waiting for the second press, -1 = none`
   2. Trong `open()`, thêm `root.disarm();` trước dòng `root.shown = true;`.
-  3. Trong `move`, đổi `root.current = (…) % count` thành `root.select((root.current + step + count) % count);`.
+  3. Trong `move`, thay **cả dòng** `root.current = (…) % count;` bằng `root.select((root.current + step + count) % count);`. Không giữ `root.current =` ở đầu: `select` tự gán `current` bên trong và không trả về gì.
   4. Thêm bốn hàm, trên `run`:
      ```qml
      // Highlight a tile; leaving the armed one cancels its question
@@ -984,40 +988,237 @@ Hai tiếng, lấy từ bộ của [Lucid](https://github.com/Sn3akyy1/lucid) (g
 
 ---
 
-## Phần F. Dùng thật
+## Phần F. Dùng thật và bộ cài
 
-Phần này đụng tới repo `dotfiles-hyprland`. Bản cũ vẫn được giữ làm dự phòng.
+Cuối phần này, orbit cài được bằng một lệnh: `./install.sh` tự gắn SUPER+Esc, tự chạy khi đăng nhập, và gỡ được bằng `./install.sh --uninstall`. Power menu cũ của dotfiles đã bị xoá, orbit là power menu duy nhất.
 
-- [ ] **Bước 17. Bật lệnh thật.** Lưu hết việc đang làm. Đổi `dryRun` thành `false`. Mở bảng, chọn **Lock** (an toàn nhất): màn hình khoá hiện ra, không dính hình của bảng. Từ giờ bấm `s` **hai lần** khi bảng đang mở là tắt máy thật.
+- [x] **Bước 17. Bật lệnh thật.** Lưu hết việc đang làm. Trong `PowerMenu.qml`, đổi `dryRun` thành `false`. Mở bảng, chọn **Lock** (an toàn nhất): màn hình khoá hiện ra, không dính hình của bảng. Từ giờ bấm `s` **hai lần** khi bảng đang mở là tắt máy thật.
 
-- [ ] **Bước 18. Đổi SUPER+Esc.** Phím này chạy `dotfiles-hyprland/bin/power-menu`. Thêm ngay dưới dòng `set -euo pipefail`:
-  ```bash
-  # orbit shows the menu; the old panel below is the fallback when orbit is not running
-  if qs ipc -p "$HOME/Documents/personal/orbit/src" call power toggle >/dev/null 2>&1; then
-      exit 0
-  fi
+### Khái niệm: một chỗ cho mọi cấu hình
+
+Đường dẫn và công tắc đang nằm rải rác: `Theme` tự ghép đường dẫn file màu, `Actions` tự ghép `~/.local/bin`, `PowerMenu` giữ `dryRun`, `Sound` giữ `enabled` và `volume`. Muốn đổi một thứ phải nhớ nó nằm ở file nào. `Config.qml` gom tất cả vào một singleton, giống `Theme.qml` gom màu. Web: giống file `config.ts` mà cả app import, thay vì mỗi component tự đọc `process.env`.
+
+QML không tự đọc file `.env`. Biến môi trường cũng tuỳ vào nơi chạy orbit (terminal, Hyprland, systemd), nên chỉ dùng `Quickshell.env("HOME")`, thứ có ở mọi nơi.
+
+- [x] **Bước 18. `Config.qml`.** Tạo `config/Config.qml`:
+  ```qml
+  pragma Singleton
+  import QtQuick
+  import Quickshell
+
+  // Config: every path and switch of orbit in one place. Other files read Config.x
+  // instead of building paths or keeping their own flags.
+  Singleton {
+      id: root
+
+      readonly property string home: Quickshell.env("HOME")
+
+      // qmlformat off
+      // Paths
+      readonly property string binDir:      root.home + "/.local/bin/"              // sleep-now, force-quit (dotfiles)
+      readonly property string colorsFile:  root.home + "/.config/rofi/colors.rasi" // written by Matugen
+
+      // Switches
+      readonly property bool dryRun:        false   // true: the power menu only notifies, runs nothing
+      readonly property bool sounds:        true
+      readonly property real soundVolume:   0.5     // 0.0 .. 1.0, on top of the system volume
+      // qmlformat on
+  }
   ```
-  Bấm SUPER+Esc: bảng **của bạn** hiện ra (các ô hình tròn). Nút nguồn trên Waybar và trong Settings cũng dùng script này nên đổi theo.
+  Rồi cho từng file đọc từ đây:
+  - `Theme.qml`: `path` của `FileView` thành `path: Config.colorsFile`. `Config` cùng thư mục `config/` nên không cần import.
+  - `Actions.qml`: thêm `import qs.config`, rồi `bin` thành `readonly property string bin: Config.binDir`.
+  - `PowerMenu.qml`: xoá dòng `readonly property bool dryRun`, và trong `onVisibleChanged` đổi `root.dryRun` thành `Config.dryRun`.
+  - `Sound.qml`: thêm `import qs.config`, xoá hai property `enabled` và `volume`, đổi `!root.enabled` thành `!Config.sounds` và `root.volume` thành `Config.soundVolume`.
 
-- [ ] **Bước 19. Thử dự phòng.** Tắt orbit (Ctrl+C ở terminal 1) rồi bấm SUPER+Esc: bảng **cũ** hiện ra. Bấm Esc để đóng, rồi chạy lại `qs -p ~/Documents/personal/orbit/src`.
+  Lưu: bảng vẫn mở được, có tiếng, màu vẫn theo hình nền. Thử đổi `sounds` thành `false`: mũi tên hết kêu. Đổi lại `true`.
 
-- [ ] **Bước 20. Chạy orbit khi đăng nhập.** Trong `dotfiles-hyprland/dotfiles/.config/hypr/conf/autostart.lua`, dưới dòng `waybar-launch` đầu tiên, thêm:
-  ```lua
-  -- orbit: my own shell (power menu, control panel); log: qs log -p ~/Documents/personal/orbit/src
-  hl.exec_cmd("qs -n -p ~/Documents/personal/orbit/src")
+### Khái niệm: cấu hình có tên
+
+Quickshell tự tìm cấu hình trong `~/.config/quickshell/<tên>/`. Đặt orbit ở đó (bằng một liên kết tới `src/`) thì gọi bằng tên: `qs -c orbit` thay vì `qs -p ~/Documents/personal/orbit/src`. Mọi lệnh khác cũng vậy: `qs ipc -c orbit …`, `qs log -c orbit`. Liên kết chứ không chép, nên sửa code trong `src/` là orbit cập nhật ngay.
+
+> [!warning] `-c` và `-p` không lẫn được
+> Orbit chạy bằng `-c orbit` thì lệnh IPC cũng phải dùng `-c orbit`. Gọi bằng `-p …/src` sẽ báo không có bản nào đang chạy, vì Quickshell phân biệt theo đường dẫn.
+
+### Khái niệm: nền và giao diện
+
+Từ bài này máy bạn có hai lớp. **Nền** là `dotfiles-hyprland`: Hyprland, Waybar, các script trong `bin/`, chạy được một mình với giao diện tối giản. **Giao diện** là orbit, cài đè lên nền. Lớp nền không biết orbit là gì, chỉ chừa sẵn một chỗ: `hyprland.lua` nạp file `~/.config/orbit/hyprland.lua` **nếu nó có**. Orbit đặt phím và luật hiển thị của mình vào file đó. Gỡ orbit thì file biến mất, nền chạy lại như cũ.
+
+Bộ cài chỉ tạo **liên kết** và **file mới của riêng orbit**, không sửa dòng nào trong file của người khác. Gặp chỗ đã có thứ khác, nó dừng lại chứ không ghi đè. Web: giống một plugin cài vào thư mục `plugins/` mà app tự quét, thay vì vá vào code của app.
+
+Orbit tự khởi động bằng **systemd** (trình quản lý dịch vụ của Linux), giống `swaync`: chạy khi đăng nhập, tự bật lại nếu bị sập, tắt khi thoát phiên.
+
+- [x] **Bước 19. Ba file cho Hyprland, systemd và bộ cài.** Cả ba nằm ở **thư mục gốc** của orbit (cạnh `src/` và `notes/`, không nằm trong `src/`).
+  1. `hyprland.lua`: phần của orbit trong cấu hình Hyprland.
+     ```lua
+     -- orbit's part of the Hyprland config. hyprland.lua loads it when it exists;
+     -- orbit/install.sh links it to ~/.config/orbit/hyprland.lua.
+     
+     -- Power menu: SUPER+Escape opens it, again closes it
+     hl.bind("SUPER + Escape", hl.dsp.exec_cmd("qs ipc -c orbit call power toggle"))
+     
+     -- Blur the desktop behind the power menu
+     hl.layer_rule({ match = { namespace = "power-menu" }, blur = true })
+     ```
+     Luật blur cùng tên `power-menu` với `WlrLayershell.namespace` trong `PowerMenu.qml`.
+  2. `orbit.service`: cách systemd chạy orbit.
+     ```ini
+     # orbit as a systemd user service: starts with the graphical session (Hyprland),
+     # comes back by itself if it crashes. install.sh copies it to ~/.config/systemd/user/.
+     # Log: journalctl --user -u orbit   (or: qs log -c orbit)
+     [Unit]
+     Description=orbit, my Quickshell desktop shell
+     PartOf=graphical-session.target
+     After=graphical-session.target
+     ConditionEnvironment=WAYLAND_DISPLAY
+     
+     [Service]
+     ExecStart=/usr/bin/qs -c orbit
+     Restart=on-failure
+     RestartSec=2
+     
+     [Install]
+     WantedBy=graphical-session.target
+     ```
+     `PartOf` và `After`: chạy theo phiên Hyprland. `Restart=on-failure`: sập thì 2 giây sau tự bật lại. Không cần `-n`, vì systemd không bao giờ chạy hai bản của cùng một dịch vụ.
+  3. `install.sh`: bộ cài.
+     ```bash
+     #!/usr/bin/env bash
+     # install.sh: install orbit for this user, on top of the dotfiles-hyprland base.
+     #   ./install.sh              check what orbit needs, then install or update it
+     #   ./install.sh --uninstall  remove everything it installed
+     # What it installs (nothing else is touched, and nothing is overwritten):
+     #   ~/.config/quickshell/orbit      link to src/        -> `qs -c orbit` runs it
+     #   ~/.config/orbit/hyprland.lua    link to hyprland.lua -> orbit's binds and layer rules
+     #   ~/.config/systemd/user/orbit.service (a copy)        -> starts with every login
+     # Safe to run again: it updates what is there.
+     set -euo pipefail
+     
+     repo="$(cd "$(dirname "$0")" && pwd)"
+     conf="${XDG_CONFIG_HOME:-$HOME/.config}"
+     shell_link="$conf/quickshell/orbit"
+     hypr_link="$conf/orbit/hyprland.lua"
+     unit="$conf/systemd/user/orbit.service"
+     hypr_main="$conf/hypr/hyprland.lua"
+     
+     # Link $1 -> $2, unless something else already sits at $1
+     link() {
+         if [ -L "$1" ] && [ "$(readlink -f "$1")" = "$(readlink -f "$2")" ]; then
+             echo "  ok       $1"
+         elif [ -e "$1" ] || [ -L "$1" ]; then
+             echo "  stop     $1 exists and is not orbit's: move it away, then run again" >&2
+             exit 1
+         else
+             mkdir -p "$(dirname "$1")"
+             ln -s "$2" "$1"
+             echo "  linked   $1"
+         fi
+     }
+     
+     # Reload Hyprland only when we run inside it
+     reload_hyprland() {
+         if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+             hyprctl reload >/dev/null && echo "  Hyprland reloaded"
+         fi
+     }
+     
+     if [ "${1:-}" = "--uninstall" ]; then
+         echo "==> Removing orbit"
+         systemctl --user disable --now orbit.service 2>/dev/null || true
+         rm -f "$unit"
+         systemctl --user daemon-reload
+         for l in "$shell_link" "$hypr_link"; do
+             if [ -L "$l" ]; then rm "$l"; echo "  removed  $l"; fi
+         done
+         reload_hyprland
+         echo "Done. The source in $repo is left as it is."
+         exit 0
+     fi
+     
+     # ---- 1. What orbit needs: print the fix, install nothing ------------------------------
+     missing=0
+     ok()   { echo "  ok       $1"; }
+     miss() { echo "  missing  $1  ->  $2"; missing=1; }
+     need_cmd()    { if command -v "$1" >/dev/null; then ok "$1"; else miss "$1" "$2"; fi; }
+     need_font()   { if fc-list -q "$1"; then ok "font $1"; else miss "font $1" "$2"; fi; }
+     need_script() { if [ -x "$HOME/.local/bin/$1" ]; then ok "$HOME/.local/bin/$1"; else miss "$HOME/.local/bin/$1" "from dotfiles-hyprland/bin"; fi; }
+     
+     echo "==> What orbit needs"
+     need_cmd qs        "sudo pacman -S quickshell"
+     need_cmd pw-play   "sudo pacman -S pipewire-audio"
+     need_cmd Hyprland  "sudo pacman -S hyprland"
+     need_cmd matugen   "sudo pacman -S matugen"
+     need_font "Google Sans Flex"   "copy GoogleSansFlex.ttf to ~/.local/share/fonts, then fc-cache -f"
+     need_font "FiraCode Nerd Font" "sudo pacman -S ttf-firacode-nerd"
+     need_script sleep-now
+     need_script force-quit
+     if [ "$missing" -ne 0 ]; then
+         echo "Add what is missing, then run ./install.sh again."
+         exit 1
+     fi
+     
+     # ---- 2. Hyprland part: check it before Hyprland ever loads it -------------------------
+     echo "==> Hyprland"
+     if ! Hyprland --verify-config -c "$repo/hyprland.lua" >/dev/null 2>&1; then
+         echo "  stop     hyprland.lua has an error: Hyprland --verify-config -c $repo/hyprland.lua" >&2
+         exit 1
+     fi
+     link "$hypr_link" "$repo/hyprland.lua"
+     if ! grep -qF "/.config/orbit/hyprland.lua" "$hypr_main" 2>/dev/null; then
+         echo "  note     $hypr_main does not load orbit's file yet. Add before the end:"
+         echo '             local ui = os.getenv("HOME") .. "/.config/orbit/hyprland.lua"'
+         echo '             local u = io.open(ui)'
+         echo '             if u then u:close(); pcall(dofile, ui) end'
+     fi
+     
+     # ---- 3. The shell and its service ----------------------------------------------------
+     echo "==> Shell"
+     link "$shell_link" "$repo/src"
+     mkdir -p "$(dirname "$unit")"
+     cp "$repo/orbit.service" "$unit"
+     systemctl --user daemon-reload
+     systemctl --user enable orbit.service >/dev/null 2>&1
+     qs kill -c orbit >/dev/null 2>&1 || true      # one started by hand would hold the IPC name
+     systemctl --user restart orbit.service
+     echo "  orbit.service enabled and running"
+     
+     reload_hyprland
+     echo "Done: press SUPER+Escape. Remove with: ./install.sh --uninstall"
+     ```
+     Hàm `link` là trái tim của script: liên kết đã đúng thì báo `ok`, có thứ khác thì dừng, chưa có thì tạo. Nhờ vậy chạy lại bao nhiêu lần cũng được. `Hyprland --verify-config -c` kiểm tra file của orbit **trước** khi Hyprland nạp nó.
+
+  Lưu cả ba, rồi kiểm tra trước khi chạy:
   ```
-  `-n`: nếu orbit đang chạy rồi thì không mở thêm. Có hiệu lực từ lần đăng nhập sau.
+  cd ~/Documents/personal/orbit
+  chmod +x install.sh
+  shellcheck install.sh
+  systemd-analyze --user verify orbit.service
+  Hyprland --verify-config -c hyprland.lua
+  ```
+  Hai lệnh đầu không in gì là đúng. Lệnh cuối in `config ok`.
+
+- [x] **Bước 20. Cài.**
+  1. Tắt hết orbit đang chạy tay: bấm Ctrl+C ở terminal đang chạy `qs -p …` hoặc `qs -c orbit`. Kiểm tra bằng `qs list --all`: không còn bản nào có đường dẫn `orbit`.
+  2. Chạy `./install.sh`. Thấy:
+     - `==> What orbit needs`: mọi dòng là `ok`.
+     - `==> Hyprland`: `linked …/.config/orbit/hyprland.lua`. Không có dòng `note`, vì nền đã có chỗ nạp file này.
+     - `==> Shell`: `ok …/quickshell/orbit` (liên kết đã tạo ở lần cài trước), rồi `orbit.service enabled and running`.
+     - `Hyprland reloaded` và `Done`.
+  3. Bấm SUPER+Esc: bảng **của bạn** hiện ra. Bấm lần nữa thì đóng. Nút nguồn trên Waybar và trong Settings cũng mở bảng này.
+  4. Chạy lại `./install.sh`: mọi dòng là `ok`, không tạo gì mới.
+  5. Thử tự bật lại: `systemctl --user kill orbit` (giả làm orbit bị sập). Đợi 2 giây rồi bấm SUPER+Esc: bảng vẫn hiện.
+  6. Trong nvim, gõ `:lsp restart`.
+
+  Lần sau đăng nhập, orbit tự chạy. Gỡ hẳn: `./install.sh --uninstall`.
 
 > [!warning] Từ giờ orbit chạy sẵn
-> Đừng mở thêm bằng `qs -p …` ở terminal, vì hai bản cùng chạy thì không biết lệnh IPC vào bản nào. Sửa code rồi lưu thì bản đang chạy tự cập nhật. Muốn xem lỗi: `qs log -f -p ~/Documents/personal/orbit/src`.
-
-Dùng ổn vài ngày thì gỡ bản cũ (`quickshell/power`) khỏi dotfiles.
+> Đừng chạy thêm `qs -p …` hay `qs -c orbit` ở terminal: hai bản cùng giành phím và lệnh IPC. Sửa code rồi lưu thì bản đang chạy tự cập nhật. Xem lỗi: `qs log -f -c orbit` hoặc `journalctl --user -u orbit -f`. Khởi động lại: `systemctl --user restart orbit`.
 
 ---
 
 ## Bài tập
 
-- [ ] **Bài tập 1. Home và End.**
+- [x] **Bài tập 1. Home và End.**
   - **Đề.** Khi bảng đang mở, phím Home nhảy tới ô đầu, phím End nhảy tới ô cuối.
   - **Bạn cần biết.** Không có `Keys.onHomePressed`. Dùng `Keys.onPressed` và so `event.key` với `Qt.Key_Home`, `Qt.Key_End`, như phím M ở bài 8. Một phần tử chỉ có **một** `Keys.onPressed`, nên viết thêm vào cái đã có.
   - **Kết quả đúng.** Bấm End: ô BIOS sáng. Bấm Home: ô Lock sáng. Các phím chữ vẫn chạy.
@@ -1034,29 +1235,6 @@ Dùng ổn vài ngày thì gỡ bản cũ (`quickshell/power`) khỏi dotfiles.
 >     root.select(Actions.list.length - 1);
 > ```
 
-- [ ] **Bài tập 2. Tiếng công tắc.**
-  - **Đề.** Bật hoặc tắt công tắc Wi-Fi và Mute trong bảng điều khiển thì có tiếng "tạch".
-  - **Bạn cần biết.** Lấy file: `cp ~/Documents/personal/lucid/support/sounds/kenney/toggle_001.ogg ~/Documents/personal/orbit/src/assets/sounds/toggle.oga` (cùng định dạng, chỉ khác đuôi). `Toggle.qml` nằm trong `components/`, chỉ lo vẽ, nên **không** gọi `Sound` ở đó.
-  - **Kết quả đúng.** Bấm công tắc nào cũng có một tiếng. `Toggle.qml` không đổi dòng nào.
-
-> [!tip]- Gợi ý (bấm để mở)
-> Nơi nghe signal `toggle` là `ControlPanel.qml`. Một handler chạy được nhiều lệnh nếu đặt trong `{ }`.
-
-> [!success]- Đáp án (bấm để mở)
-> Trong `ControlPanel.qml` (đã có sẵn `import qs.services`):
-> ```qml
-> onToggle: m => {
->     Audio.setMuted(m);
->     Sound.play("toggle");
-> }
-> ```
-> ```qml
-> onToggle: c => {
->     Network.setWifi(c);
->     Sound.play("toggle");
-> }
-> ```
-
 ---
 
 ## Câu hỏi
@@ -1065,12 +1243,16 @@ Trả lời ngắn, bằng lời của bạn, ngay dưới mỗi câu.
 
 1. **Vì sao đổi hình nền thì màu tự đổi?** Kể lần lượt từ lúc file `colors.rasi` được ghi lại đến lúc ô đổi màu.
    - *Gợi ý:* `watchChanges`, `reload`, rồi `file.text()` nằm ở đâu?
+	   - Trả lời: Khi đổi hình nền thì màu tự đổi vì mutagen thực hiện lấy màu từ hình và ghi lại các mã màu vào config/color-rasi thì sau khi đổi màu mã màu luôn được cập nhật động trong hệ thống và trong Theme.qml đã khai báo FileView từ Quickshell.Io thực hiện đọc file từ hệ thống với sự kiện tự động triggered được khai báo rằng watchChanges: true với điều kiện kép mỗi lần file được tải lại thông qua id file.reload() để đọc lại giá trị một lần nữa
+	   - Còn file.text() thì tôi vẫn chưa biết nó nằm ở đâu
 
 2. **Vì sao không chạy lệnh ngay trong `run`?** Chuyện gì có thể xảy ra với Lock hoặc Suspend?
    - *Gợi ý:* bảng cần 120 ms để mờ hết.
+	   - Trả lời: vẫn chưa rõ
 
 3. **Đang hỏi "Shut down now?" mà bấm mũi tên thì câu hỏi biến mất. Hàm nào làm việc đó?**
    - *Gợi ý:* `move` gọi hàm nào, hàm đó gọi tiếp hàm nào?
+	   - Trả lời: move() gọi select() và trong select() có gọi disarm() vì trong disarm() trả armed về giá trị -1 tương đương được khai báo là none và countdown.stop() animation ngắt hẳn duration 4 giây
 
 ---
 
@@ -1082,9 +1264,44 @@ Trả lời ngắn, bằng lời của bạn, ngay dưới mỗi câu.
 - [ ] Esc lúc đang hỏi chỉ huỷ câu hỏi, Esc lần nữa mới đóng bảng
 - [ ] Có tiếng khi bấm mũi tên và khi hỏi lại, rê chuột thì im
 - [ ] Lock khoá màn hình sau khi bảng đã mờ hết
-- [ ] Tắt orbit thì SUPER+Esc mở bản cũ
+- [ ] `./install.sh` chạy lại lần hai không lỗi, không đổi gì
+- [ ] Orbit bị kill thì vài giây sau tự chạy lại
+- [ ] `./install.sh --uninstall` gỡ sạch, Hyprland vẫn nạp được
+- [ ] Tắt tiếng chỉ bằng một dòng trong `Config.qml`
 - [ ] Đổi hình nền thì màu của bảng đổi theo
 
 ---
+
+## Chấm bài (2026-12-15, đến Bước 16)
+
+### Câu hỏi
+
+**Câu 1. Đúng phần lớn, thiếu mắt xích cuối.** Đúng: Matugen ghi màu mới vào file (đường dẫn là `~/.config/rofi/colors.rasi`, và tên công cụ là Matugen, không phải "Mutagen"), `watchChanges` báo file đổi, `onFileChanged` gọi `file.reload()`. Phần còn thiếu là `file.text()` nằm ở đâu: nó nằm **trong hàm `pick`**, và `pick` được gọi ngay trong binding của từng màu (`bg: root.pick("bg", …)`). QML ghi nhớ binding nào đã đọc `file.text()`. Khi `reload()` làm nội dung file thay đổi, mọi binding đó tự tính lại, các màu đổi, và mọi chỗ dùng `Theme.accent`… cũng đổi theo. Chuỗi đầy đủ: file đổi → `fileChanged` → `reload()` → `text()` có nội dung mới → các binding gọi `pick` tính lại → màu mới hiện ra. Web: giống React render lại khi state đổi, chỉ khác là QML tự biết binding nào phụ thuộc vào gì.
+
+**Câu 2. Chưa trả lời được, giải thích ở đây.** `execDetached` chạy lệnh **ngay lập tức**, không chờ gì. Nếu gọi nó trong `run`, lệnh bắt đầu khi bảng vẫn còn hiện và đang mờ dần trong 120 ms:
+- **Lock:** màn hình khoá hiện lên trong lúc bảng vẫn còn. Power menu nằm ở lớp `Overlay` (cao nhất), nên có thể đè lên màn hình khoá, hoặc lọt vào ảnh nền mờ mà màn hình khoá chụp lại.
+- **Suspend:** máy ngủ khi bảng mới mờ được một nửa. Lúc mở máy, cái bảng nửa trong suốt đó vẫn nằm trên màn hình.
+
+Vì vậy `run` chỉ ghi nhớ ô được chọn (`chosen`) rồi đóng bảng. Đến khi bảng tắt hẳn (`visible` thành `false`), `onVisibleChanged` mới chạy lệnh. Web: giống chờ sự kiện `transitionend` rồi mới chuyển trang, thay vì chuyển trang ngay khi bấm.
+
+**Câu 3. Đúng và đủ.** `move` → `select` → `disarm`: `armed` về `-1` và `countdown` dừng.
+
+### Code cần sửa
+
+1. **Phím End không chạy:** lại gõ nhầm `lenght` trong `Keys.onPressed`, đúng là `length`. Sai tên thì nhận `undefined`, phép trừ ra `NaN`, nên không ô nào sáng. Nhớ lỗi này: QML **không báo** khi đọc một thuộc tính không tồn tại.
+2. **Chuột và Enter chưa chạy:** vẫn thiếu hai dòng của Bước 9: `onClicked: root.press(index)` trong `Tile` và `Keys.onReturnPressed: root.press(root.current)` trong `content`.
+3. **Dòng nhắc ghi "Press s again"**: dùng `toUpperCase()` để khớp với chữ trên khung phím.
+4. **Thiếu file giấy phép:** chưa có `assets/sounds/LICENSE` (Bước 13). Phải có file này trước khi commit, vì hai tiếng lấy từ Lucid theo giấy phép MIT.
+
+Làm tốt: Bài tập 1 đặt đúng chỗ (trong `Keys.onPressed` đã có, không tạo cái thứ hai), vòng đếm ngược, tiêu đề, dòng nhắc tự viết và `Sound` đều đúng.
+
+---
+
+### Bước 17–20 (Claude làm nốt, 2026-12-15)
+
+- **Lỗi trong `Config.qml` của bạn:** `binDir` thiếu dấu `/` cuối. `Actions` ghép `root.bin + "sleep-now"` nên thành `…/.local/binsleep-now`: Suspend và Force quit không chạy, mà không báo lỗi gì (`execDetached` không kiểm tra file có tồn tại không). Đã thêm `/` và ghi chú `ends with /` cạnh dòng đó.
+- Dòng chú thích `// sleep now, force-quit` bị rớt xuống dòng riêng, đã đưa về cuối dòng `binDir`.
+- `install.sh` cũ thay bằng bản mới; thêm `hyprland.lua` và `orbit.service`. Đã chạy cài: `orbit.service` enabled + active, SUPER+Esc trỏ tới orbit, chạy lại lần hai chỉ in `ok`.
+- **Chưa thử:** Lock thật (Bước 17) và giả sập orbit (Bước 20, mục 5). Hai việc này đụng tới màn hình nên để bạn tự thử.
 
 ## Ghi chú của bạn
