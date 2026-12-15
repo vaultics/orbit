@@ -11,7 +11,7 @@ Singleton {
 
     // qmlformat off
     // Paths
-    readonly property string binDir:        root.home + "/.local/bin/"              // sleep-now, force-quit (dotfiles); ends with /
+    readonly property string binDir:        Quickshell.shellPath("scripts/")        // sleep-now, force-quit (shipped with orbit); ends with /
     readonly property string colorsFile:    root.home + "/.config/rofi/colors.rasi" // written by Matugen
 
     // Switches

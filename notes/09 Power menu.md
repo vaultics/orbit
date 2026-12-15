@@ -1048,6 +1048,13 @@ Bộ cài chỉ tạo **liên kết** và **file mới của riêng orbit**, kh�
 
 Orbit tự khởi động bằng **systemd** (trình quản lý dịch vụ của Linux), giống `swaync`: chạy khi đăng nhập, tự bật lại nếu bị sập, tắt khi thoát phiên.
 
+> [!note] Bộ cài đã được viết lại (2026-12-15, Claude làm, bạn review)
+> Bước 19–20 dưới đây là bản đầu tiên, giữ lại để học. Bản đang dùng khác ở bốn chỗ:
+> - `hyprland.lua` đổi thành `shell.lua`, nối vào Hyprland qua `~/.config/ricequark/shell.lua`, và gọi `hl.unbind("SUPER + Escape")` trước khi gán phím.
+> - `install.sh` hỏi người dùng: **thêm vào** cấu hình Hyprland sẵn có (sao lưu, chèn một khối có dấu đánh dấu) hay **thay hẳn** bằng `ricequark/dotfiles`. `--uninstall` trả lại như cũ.
+> - `sleep-now` và `force-quit` nằm trong `src/scripts/`; Force quit hỏi lại bằng ô của bảng, không dùng rofi.
+> - Font Google Sans Flex nằm trong `src/assets/fonts/`, nạp bằng `FontLoader`.
+
 - [x] **Bước 19. Ba file cho Hyprland, systemd và bộ cài.** Cả ba nằm ở **thư mục gốc** của orbit (cạnh `src/` và `notes/`, không nằm trong `src/`).
   1. `hyprland.lua`: phần của orbit trong cấu hình Hyprland.
      ```lua

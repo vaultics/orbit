@@ -30,7 +30,7 @@ Singleton {
     // Styles
     readonly property int radius:       16
     readonly property int radiusLg:     28
-    readonly property string fontText:  "Google Sans Flex"
+    readonly property string fontText:  textFont.status === FontLoader.Ready ? textFont.name : "Google Sans Flex"
     readonly property string fontIcon:  "FiraCode Nerd Font"
 
     // qmlformat on
@@ -39,6 +39,12 @@ Singleton {
     function pick(name: string, fallback: string): string {
         const found = file.text().match(new RegExp("^\\s*" + name + ":\\s*(#[0-9a-fA-F]{6})", "m"));
         return found ? found[1] : fallback;
+    }
+
+    // The text font ships with orbit (assets/fonts, OFL license): no need to install it
+    FontLoader {
+        id: textFont
+        source: Quickshell.shellPath("assets/fonts/GoogleSansFlex.ttf")
     }
 
     FileView {

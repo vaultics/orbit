@@ -36,7 +36,7 @@ Singleton {
             label: "Force quit",
             glyph: "\u{f015c}",
             key: "f",
-            ask: "",
+            ask: "Close windows outside workspace 1?",
             cmd: [root.bin + "force-quit"]
         },
         {
