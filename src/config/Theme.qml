@@ -19,6 +19,11 @@ Singleton {
     readonly property color divider:    root.pick("divider", "#43474e")
     readonly property color scrim:      Qt.alpha(root.bg, 0.5) // the veil behind a fullscreen panel
 
+    // Glass: the look of every panel and bar pill (same as the notification centre)
+    readonly property color glass:      Qt.alpha(root.bg, 0.78)
+    readonly property color outline:    Qt.alpha(root.divider, 0.8)
+    readonly property color control:    Qt.alpha(root.surface, 0.7) // buttons and rows on glass
+
     // Sizes
     readonly property int sizeClock:    48
     readonly property int sizeDisplay:  40
@@ -28,8 +33,8 @@ Singleton {
     readonly property int sizeBar:      13
 
     // Styles
-    readonly property int radius:       16
-    readonly property int radiusLg:     28
+    readonly property int radius:       8 // surface: panels, cards, bar pills
+    readonly property int radiusSm:     4 // anything you click: buttons, tiles, chips
     readonly property string fontText:  textFont.status === FontLoader.Ready ? textFont.name : "Google Sans Flex"
     readonly property string fontIcon:  "FiraCode Nerd Font"
 

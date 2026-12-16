@@ -28,14 +28,10 @@ Column {
         width: 104
         height: 104
         anchors.horizontalCenter: parent.horizontalCenter
-        radius: root.active || root.armed ? Theme.radiusLg : width / 2
-        color: root.armed ? Theme.danger : root.active ? Theme.accent : Theme.surface
-
-        Behavior on radius {
-            NumberAnimation {
-                duration: 120
-            }
-        }
+        radius: Theme.radiusSm
+        color: root.armed ? Theme.danger : root.active ? Theme.accent : Theme.glass
+        border.width: 1
+        border.color: root.armed ? Theme.danger : root.active ? Theme.accent : Theme.outline
 
         Behavior on color {
             ColorAnimation {
@@ -77,7 +73,7 @@ Column {
                 // A rounded square, drawn clockwise form the top centre
 
                 PathSvg {
-                    path: "M 59 1.5 H 83 A 33.5 33.5 0 0 1 116.5 35 V 83 A 33.5 33.5 0 0 1 83 116.5 H 35 A 33.5 33.5 0 0 1 1.5 83 V 35 A 33.5 33.5 0 0 1 35 1.5 Z"
+                    path: "M 59 1.5 H 107 A 9.5 9.5 0 0 1 116.5 11 V 107 A 9.5 9.5 0 0 1 107 116.5 H 11 A 9.5 9.5 0 0 1 1.5 107 V 11 A 9.5 9.5 0 0 1 11 1.5 Z"
                 }
             }
         }
@@ -100,10 +96,10 @@ Column {
             width: 26
             height: 26
             anchors.horizontalCenter: parent.horizontalCenter
-            radius: 7
-            color: Theme.surface
+            radius: Theme.radiusSm
+            color: Theme.control
             border.width: 1
-            border.color: Theme.divider
+            border.color: Theme.outline
 
             Text {
                 anchors.centerIn: parent

@@ -19,7 +19,7 @@ Rectangle {
 
     implicitWidth: label.implicitWidth + 32
     implicitHeight: label.implicitHeight + 16
-    radius: Theme.radius / 2
+    radius: Theme.radiusSm
     color: mouse.pressed ? Qt.darker(root.baseColor, 1.2) : mouse.containsMouse ? Qt.lighter(root.baseColor, 1.2) : root.baseColor
 
     Text {

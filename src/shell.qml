@@ -9,10 +9,16 @@
 //   qs.modules.x   -> modules/x/   (one folder per panel)
 import QtQuick
 import Quickshell
-import qs.modules.power
 import Quickshell.Io
+import qs.modules.power
+import qs.modules.bar
 
 ShellRoot {
+
+    Variants {
+        model: Quickshell.screens
+        Bar {}
+    }
 
     PowerMenu {
         id: power

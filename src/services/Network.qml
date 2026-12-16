@@ -18,6 +18,9 @@ Singleton {
     // Connected to a network?
     readonly property bool connected: root.ssid !== ""
 
+    // Signal of the connected network, 0.0 ... 1.0
+    readonly property real strength: root.wifi?.networks.values.find(n => n.connected)?.signalStrength ?? 0
+
     function setWifi(on: bool): void {
         Networking.wifiEnabled = on;
     }
