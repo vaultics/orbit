@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # install.sh: install orbit, a Quickshell desktop shell for Hyprland.
-#   ./install.sh               install or update; asks how to join your Hyprland config
+#   ./install.sh               install or update (copies the shell; edits in the repo stay
+#                              off the desktop until you run it again); asks how to join
+#                              your Hyprland config
 #   ./install.sh --add         keep your Hyprland config and add orbit's line to it
 #   ./install.sh --replace     use the ricequark/dotfiles base instead (yours is backed up)
 #   ./install.sh --uninstall   remove orbit and undo what the install changed
@@ -17,7 +19,7 @@ state="${XDG_STATE_HOME:-$HOME/.local/state}/orbit"
 base_url="https://github.com/ricequark/dotfiles"
 base_dir="$state/base"                       # the base config, when --replace cloned it
 
-shell_link="$conf/quickshell/orbit"
+shell_link="$conf/quickshell/orbit"        # a copy of src/, not a link: see place()
 hook_link="$conf/ricequark/shell.lua"
 unit="$conf/systemd/user/orbit.service"
 hypr="$conf/hypr/hyprland.lua"
@@ -28,17 +30,25 @@ mark_end="-- <<< orbit <<<"
 say()  { echo "  $*"; }
 stop() { echo "  stop: $*" >&2; exit 1; }
 
-# Link $1 -> $2, unless something that is not ours already sits at $1
-link() {
-    if [ -L "$1" ] && [ "$(readlink -f "$1")" = "$(readlink -f "$2")" ]; then
-        say "ok       $1"
-    elif [ -e "$1" ] || [ -L "$1" ]; then
-        stop "$1 exists and is not orbit's: move it away, then run again"
-    else
-        mkdir -p "$(dirname "$1")"
-        ln -s "$2" "$1"
-        say "linked   $1"
+# Ours: a copy made by this script (it holds the .orbit marker), or a link to this repo
+# left by an older install.sh that linked instead of copying
+ours() {
+    [ -e "$1/.orbit" ] || [ -e "$1.orbit" ] \
+        || { [ -L "$1" ] && [ "$(readlink -f "$1")" = "$(readlink -f "$2")" ]; }
+}
+
+# Copy $2 to $1, unless something that is not ours already sits at $1. The copy is built
+# next to $1, then swapped in, so a failed copy never leaves half a shell.
+place() {
+    if [ -e "$1" ] || [ -L "$1" ]; then
+        ours "$1" "$2" || stop "$1 exists and is not orbit's: move it away, then run again"
     fi
+    mkdir -p "$(dirname "$1")"
+    rm -rf "$1.new"
+    cp -R "$2" "$1.new"
+    rm -rf "$1"
+    mv "$1.new" "$1"
+    say "copied   $2 -> $1"
 }
 
 reload_hyprland() {
@@ -53,9 +63,8 @@ if [ "${1:-}" = "--uninstall" ]; then
     systemctl --user disable --now orbit.service 2>/dev/null || true
     rm -f "$unit"
     systemctl --user daemon-reload
-    for l in "$shell_link" "$hook_link"; do
-        if [ -L "$l" ]; then rm "$l"; say "removed  $l"; fi
-    done
+    if ours "$shell_link" "$repo/src"; then rm -rf "$shell_link"; say "removed  $shell_link"; fi
+    if ours "$hook_link" "$repo/shell.lua"; then rm -f "$hook_link" "$hook_link.orbit"; say "removed  $hook_link"; fi
     rmdir "$conf/ricequark" 2>/dev/null || true
     mode=$(cat "$state/mode" 2>/dev/null || echo none)
     case "$mode" in
@@ -156,8 +165,8 @@ echo "$mode" > "$state/mode"
 echo "==> orbit"
 Hyprland --verify-config -c "$repo/shell.lua" >/dev/null 2>&1 \
     || stop "shell.lua has an error: Hyprland --verify-config -c $repo/shell.lua"
-link "$hook_link" "$repo/shell.lua"
-link "$shell_link" "$repo/src"
+place "$hook_link" "$repo/shell.lua" && touch "$hook_link.orbit"
+place "$shell_link" "$repo/src" && touch "$shell_link/.orbit"
 mkdir -p "$(dirname "$unit")"
 cp "$repo/orbit.service" "$unit"
 systemctl --user daemon-reload

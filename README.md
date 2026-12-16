@@ -22,3 +22,7 @@ Imports use the `qs.` prefix for `src/` (`qs.config`, `qs.components`, `qs.modul
 ```
 qs -p src
 ```
+
+This runs the code in the repo, for working on it. The installed orbit (`./install.sh`)
+is a copy in `~/.config/quickshell/orbit`: changes in the repo reach the desktop only when
+you run `./install.sh` again.
