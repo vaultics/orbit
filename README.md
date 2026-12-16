@@ -13,7 +13,6 @@ src/
 ├── components/      shared drawing pieces: Button, Slider, Toggle
 ├── services/        shared data: Audio, Network (draw nothing)
 └── modules/<name>/  one folder per panel
-notes/               lessons and exercises (Obsidian vault, Vietnamese)
 ```
 
 Imports use the `qs.` prefix for `src/` (`qs.config`, `qs.components`, `qs.modules.power`).

@@ -1,6 +1,3 @@
 # Filled by Quickshell on every run with a machine-specific path (/run/user/...)
 src/.qmlls.ini
-# Obsidian: per-device window layout and caches
-notes/.obsidian/workspace*.json
-notes/.obsidian/cache
 .trash/
