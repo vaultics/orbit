@@ -8,6 +8,7 @@ import qs.services
 Pill {
     padLeft: 13
     padRight: 13
+
     onClicked: Quickshell.execDetached(["swaync-client", "-t", "-sw"])
     onRightClicked: Quickshell.execDetached(["swaync-client", "-d", "-sw"])
 
@@ -16,13 +17,13 @@ Pill {
         text: Notifications.dnd ? "\u{f009b}" : "\u{f009a}"
 
         Rectangle {
-            visible: Notifications.count > 0 && !Notifications.dnd
-            x: parent.width - 5
-            y: 1
-            width: 7
+            color: Theme.danger
             height: 7
             radius: 3.5
-            color: Theme.danger
+            visible: Notifications.count > 0 && !Notifications.dnd
+            width: 7
+            x: parent.width - 5
+            y: 1
         }
     }
 }

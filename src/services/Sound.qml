@@ -10,10 +10,10 @@ Singleton {
 
     // name: a file in assets/sounds, without ".oga"
     function play(name: string): void {
-        const now = Date.now();
+        const now = Date.now()
         if (!Config.sounds || now - root.lastTime < 60)
-            return;
-        root.lastTime = now;
-        Quickshell.execDetached(["pw-play", "--volume=" + Config.soundVolume, Quickshell.shellPath("assets/sounds/" + name + ".oga")]);
+            return
+        root.lastTime = now
+        Quickshell.execDetached(["pw-play", "--volume=" + Config.soundVolume, Quickshell.shellPath("assets/sounds/" + name + ".oga")])
     }
 }

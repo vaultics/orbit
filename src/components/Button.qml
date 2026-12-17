@@ -7,34 +7,33 @@ import qs.config
 Rectangle {
     id: root
 
-    // --- what users of this component can set (its "props") ---
-    property string text: "Button"
+    property color baseColor: root.primary ? Theme.accent : Qt.lighter(Theme.bg, 1.4)
     property bool primary: false
+    property string text: "Button"
 
-    // --- what it tells its users (its "events") ---
     signal clicked
 
-    // --- Color config ---
-    property color baseColor: root.primary ? Theme.accent : Qt.lighter(Theme.bg, 1.4)
-
-    implicitWidth: label.implicitWidth + 32
-    implicitHeight: label.implicitHeight + 16
-    radius: Theme.radiusSm
     color: mouse.pressed ? Qt.darker(root.baseColor, 1.2) : mouse.containsMouse ? Qt.lighter(root.baseColor, 1.2) : root.baseColor
+    implicitHeight: label.implicitHeight + 16
+    implicitWidth: label.implicitWidth + 32
+    radius: Theme.radiusSm
 
     Text {
         id: label
+
         anchors.centerIn: parent
-        text: root.text
         color: root.primary ? Theme.accentText : Theme.text
         font.pixelSize: Theme.sizeSmall
+        text: root.text
     }
 
     MouseArea {
         id: mouse
+
         anchors.fill: parent
-        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
+        hoverEnabled: true
+
         onClicked: root.clicked()
     }
 }

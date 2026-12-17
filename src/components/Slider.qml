@@ -7,24 +7,25 @@ import qs.config
 Rectangle {
     id: root
 
-    // Property
-    property real value: 0          // 0.0 .. 1.0, set by the owner.
-    signal moved(real value)        // "the user wants this value".
     property bool dimmed: false     // only the look: still draggable.
 
-    // Styles
-    implicitWidth: 240
-    implicitHeight: 8
-    radius: height / 2
+    property real value: 0          // 0.0 .. 1.0, set by the owner.
+
+    signal moved(real value)        // "the user wants this value".
+
     color: Qt.lighter(Theme.bg, 1.6)
+    implicitHeight: 8
+    implicitWidth: 240
+    radius: height / 2
 
     Rectangle {
         // The filled part.
         id: slide
-        width: root.width * root.value
+
+        color: root.dimmed ? Theme.textMuted : Theme.accent
         height: parent.height
         radius: parent.radius
-        color: root.dimmed ? Theme.textMuted : Theme.accent
+        width: root.width * root.value
 
         Behavior on width {
             NumberAnimation {
@@ -35,25 +36,26 @@ Rectangle {
 
     Rectangle {
         id: knob
-        width: 16
+
+        anchors.verticalCenter: parent.verticalCenter
+        color: slide.color
         height: 16
         radius: width / 2
-        color: slide.color
-        anchors.verticalCenter: parent.verticalCenter
+        width: 16
         x: slide.width - width / 2 // x = left edge, relative to the bar.
     }
 
     MouseArea {
+        function pick(x: real): void {
+            // x counts from the grab area's edge, 8px left of the bar.
+            root.moved(Math.max(0, Math.min(1, (x - 8) / root.width)))
+        }
+
         anchors.fill: parent
         anchors.margins: -8     // a bigger grab area than the thin 8px
         cursorShape: Qt.PointingHandCursor
 
-        function pick(x: real): void {
-            // x counts from the grab area's edge, 8px left of the bar.
-            root.moved(Math.max(0, Math.min(1, (x - 8) / root.width)));
-        }
-
-        onPressed: mouse => pick(mouse.x)
         onPositionChanged: mouse => pick(mouse.x)
+        onPressed: mouse => pick(mouse.x)
     }
 }

@@ -21,15 +21,15 @@ Pill {
         Rectangle {
             id: dot
 
+            readonly property bool busy: dot.modelData.toplevels.values.length > 0
             required property var modelData
             readonly property bool shown: dot.modelData.active
-            readonly property bool busy: dot.modelData.toplevels.values.length > 0
 
             anchors.verticalCenter: parent.verticalCenter
-            width: dot.shown ? 22 : dot.busy ? 8 : 6
+            color: dot.shown ? Theme.accent : dot.busy ? Theme.text : Qt.alpha(Theme.textMuted, 0.35)
             height: dot.shown || dot.busy ? 8 : 6
             radius: height / 2
-            color: dot.shown ? Theme.accent : dot.busy ? Theme.text : Qt.alpha(Theme.textMuted, 0.35)
+            width: dot.shown ? 22 : dot.busy ? 8 : 6
 
             Behavior on width {
                 NumberAnimation {
@@ -41,6 +41,7 @@ Pill {
                 anchors.fill: parent
                 anchors.margins: -4
                 cursorShape: Qt.PointingHandCursor
+
                 onClicked: dot.modelData.activate()
             }
         }

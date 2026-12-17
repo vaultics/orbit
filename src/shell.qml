@@ -14,9 +14,9 @@ import qs.modules.power
 import qs.modules.bar
 
 ShellRoot {
-
     Variants {
         model: Quickshell.screens
+
         Bar {}
     }
 
@@ -25,10 +25,10 @@ ShellRoot {
     }
 
     IpcHandler {
-        target: "power"
-
         function toggle(): void {
-            power.toggle();
+            power.toggle()
         }
+
+        target: "power"
     }
 }

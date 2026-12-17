@@ -13,11 +13,12 @@ Singleton {
     Process {
         command: ["swaync-client", "-swb"]
         running: true
+
         stdout: SplitParser {
             onRead: line => {
-                const data = JSON.parse(line);
-                root.count = parseInt(data.text) || 0;
-                root.dnd = data.alt.startsWith("dnd");
+                const data = JSON.parse(line)
+                root.count = parseInt(data.text) || 0
+                root.dnd = data.alt.startsWith("dnd")
             }
         }
     }

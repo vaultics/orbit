@@ -4,17 +4,14 @@ import qs.config
 Rectangle {
     id: root
 
-    // Properties
     property bool checked: false
 
-    // Signal
     signal toggle(bool checked)
 
-    // Styles
-    implicitWidth: 44
-    implicitHeight: 24
-    radius: height / 2
     color: checked ? Theme.accent : Qt.lighter(Theme.bg, 1.6)
+    implicitHeight: 24
+    implicitWidth: 44
+    radius: height / 2
 
     Behavior on color {
         ColorAnimation {
@@ -25,13 +22,13 @@ Rectangle {
     Rectangle {
         id: knob
 
-        // Styles
-        width: parent.height - 6
+        color: root.checked ? Theme.accentText : Theme.text
         height: width
         radius: width / 2
-        y: 3
+        width: parent.height - 6
         x: root.checked ? (root.width - width - 3) : 3
-        color: root.checked ? Theme.accentText : Theme.text
+        y: 3
+
         Behavior on x {
             NumberAnimation {
                 duration: 120
@@ -42,6 +39,7 @@ Rectangle {
     MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
+
         onClicked: root.toggle(!root.checked)
     }
 }

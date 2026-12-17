@@ -7,10 +7,10 @@ import qs.components
 Pill {
     id: root
 
-    visible: SystemTray.items.values.length > 0
     padLeft: 12
     padRight: 12
     spacing: 8
+    visible: SystemTray.items.values.length > 0
 
     Repeater {
         model: SystemTray.items
@@ -25,14 +25,15 @@ Pill {
             source: icon.modelData.icon
 
             MouseArea {
-                anchors.fill: parent
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
+                anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
+
                 onClicked: mouse => {
                     if (mouse.button === Qt.LeftButton)
-                        icon.modelData.activate();
+                        icon.modelData.activate()
                     else
-                        icon.modelData.secondaryActivate();
+                        icon.modelData.secondaryActivate()
                 }
             }
         }
