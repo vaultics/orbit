@@ -1,3 +1,6 @@
 # Filled by Quickshell on every run with a machine-specific path (/run/user/...)
 src/.qmlls.ini
 .trash/
+
+# Dev tools (npm install)
+node_modules/
