@@ -12,7 +12,6 @@ Pill {
 
     padRight: 5
     spacing: 12
-    onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/settings", "network"])
 
     BarIcon {
         anchors.verticalCenter: parent.verticalCenter
@@ -21,8 +20,8 @@ Pill {
 
     BarIcon {
         anchors.verticalCenter: parent.verticalCenter
-        text: !Bluetooth.on ? "\u{f00b2}" : Bluetooth.connected ? "\u{f00b1}" : "\u{f00af}"
         color: Bluetooth.on ? Theme.text : Theme.textMuted
+        text: !Bluetooth.on ? "\u{f00b2}" : Bluetooth.connected ? "\u{f00b1}" : "\u{f00af}"
     }
 
     Row {
@@ -42,9 +41,9 @@ Pill {
 
     Chip {
         anchors.verticalCenter: parent.verticalCenter
-        visible: Battery.present
-        text: (Battery.plugged ? "\u{f0084} " : "") + Battery.percent + "%"
         fill: !Battery.plugged && Battery.percent <= 15 ? Theme.danger : Theme.accent
         ink: !Battery.plugged && Battery.percent <= 15 ? Theme.dangerText : Theme.accentText
+        text: (Battery.plugged ? "\u{f0084} " : "") + Battery.percent + "%"
+        visible: Battery.present
     }
 }
