@@ -3,12 +3,18 @@
 #   sh tools/format-qml.sh            format every QML file in place
 #   sh tools/format-qml.sh --check    only list the files that are not formatted (exit 1 if any)
 #   sh tools/format-qml.sh --check --staged    the same, for the files staged for commit
+# After qmlformat, tools/space-components.awk puts an empty line between inline components.
 # A file that contains "qmlformat off" is skipped: Theme.qml and Config.qml keep their
 # hand-aligned columns (qmlformat's own "qmlformat off" does not survive NormalizeOrder).
 set -eu
 
 QMLFORMAT=${QMLFORMAT:-/usr/lib/qt6/bin/qmlformat}
 cd "$(git rev-parse --show-toplevel)"
+
+# qmlformat, then the empty lines qmlformat cannot add
+format() {
+    "$QMLFORMAT" -s .qmlformat.ini "$1" | awk -f tools/space-components.awk
+}
 
 check=0
 staged=0
@@ -38,12 +44,16 @@ for f in $files; do
         else
             tmp=$f
         fi
-        if ! "$QMLFORMAT" -s .qmlformat.ini "$tmp" | cmp -s - "$tmp"; then
+        if ! format "$tmp" | cmp -s - "$tmp"; then
             bad="$bad $f"
         fi
         [ "$tmp" != "$f" ] && rm -f "$tmp"
     else
-        "$QMLFORMAT" -s .qmlformat.ini -i "$f"
+        # write through /tmp: a new file in src/ makes a running qs reload
+        out=$(mktemp --suffix=.qml)
+        format "$f" > "$out"
+        cmp -s "$out" "$f" || cat "$out" > "$f"
+        rm -f "$out"
     fi
 done
 
