@@ -106,6 +106,82 @@ PopupWindow {
 
                 onMoved: v => Brightness.set(v)
             }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                QuickButton {
+                    icon: "\u{f009b}"
+                    label: "Silence"
+                    on: Notifications.dnd
+
+                    onClicked: Notifications.setDnd(!Notifications.dnd)
+                }
+
+                QuickButton {
+                    icon: "\u{f0176}"
+                    label: "Awake"
+                    on: false
+                }
+
+                QuickButton {
+                    icon: "\u{f0594}"
+                    label: "Night light"
+                    on: false
+                }
+
+                QuickButton {
+                    icon: "\u{f036c}"
+                    label: "Mic"
+                    on: false
+                }
+            }
+        }
+    }
+
+    component QuickButton: Rectangle {
+        id: quick
+
+        property string icon
+        property string label
+        property bool on
+
+        signal clicked
+
+        Layout.fillWidth: true
+        color: quick.on ? Theme.accent : Theme.control
+        implicitHeight: 64
+        radius: Theme.radiusSm
+
+        Column {
+            anchors.centerIn: parent
+            spacing: 4
+
+            // Icon
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                color: quick.on ? Theme.accentText : Theme.text
+                font.family: Theme.fontIcon
+                font.pixelSize: 18
+                text: quick.icon
+            }
+
+            // Label
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                color: quick.on ? Theme.accentText : Theme.text
+                font.family: Theme.fontText
+                font.pixelSize: 12
+                text: quick.label
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+
+            onClicked: quick.clicked()
         }
     }
 

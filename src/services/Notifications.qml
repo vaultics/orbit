@@ -9,6 +9,11 @@ Singleton {
     property int count: 0
     property bool dnd: false            // Do Not Disturb.
 
+    // Functions
+    function setDnd(on: bool): void {
+        Quickshell.execDetached(["swaync-client", "--dnd-" + (on ? "on" : "off"), "-sw"])
+    }
+
     // swaync-client -swb never ends: it prints one JSON line at every change.
     Process {
         command: ["swaync-client", "-swb"]
