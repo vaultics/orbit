@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import qs.config
 import qs.services
 import qs.components
@@ -15,6 +16,13 @@ PopupWindow {
 
     signal dismissed
 
+    // Functions
+    function uptime(): string {
+        const minutes = Math.floor(parseFloat(uptimeFile.text()) / 60)
+        const hours = Math.floor(minutes / 60)
+        return hours > 0 ? "Up %1 h %2 min".arg(hours).arg(minutes % 60) : "Up %1 min".arg(minutes)
+    }
+
     anchor.edges: Edges.Bottom | Edges.Right
     anchor.gravity: Edges.Bottom | Edges.Left
     anchor.item: root.pill
@@ -26,10 +34,25 @@ PopupWindow {
     onVisibleChanged: {
         if (root.visible) {
             arm.start()
+
+            // Brightness
             Brightness.refresh()
+
+            // Awake
+            Awake.refresh()
+
+            // Uptime information
+            uptimeFile.reload()
         } else {
             grab.active = false
         }
+    }
+
+    FileView {
+        id: uptimeFile
+
+        blockLoading: true
+        path: "/proc/uptime"
     }
 
     HyprlandFocusGrab {
@@ -122,7 +145,9 @@ PopupWindow {
                 QuickButton {
                     icon: "\u{f0176}"
                     label: "Awake"
-                    on: false
+                    on: Awake.on
+
+                    onClicked: Awake.toggle()
                 }
 
                 QuickButton {
@@ -132,9 +157,44 @@ PopupWindow {
                 }
 
                 QuickButton {
-                    icon: "\u{f036c}"
+                    icon: Audio.micMuted ? "\u{f036d}" : "\u{f036c}"
                     label: "Mic"
-                    on: false
+                    on: !Audio.micMuted
+
+                    onClicked: Audio.setMicMuted(!Audio.micMuted)
+                }
+            }
+
+            RowLayout {
+                spacing: 8
+
+                Text {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 4
+                    color: Theme.textMuted
+                    font.family: Theme.fontText
+                    font.pixelSize: Theme.sizeBar
+                    text: (Battery.present ? Battery.percent + "% · " : "") + root.uptime()
+                }
+
+                IconButton {
+                    icon: "\u{f0493}"
+
+                    onClicked: {
+                        root.dismissed()
+                        Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/settings"])
+                    }
+                }
+
+                IconButton {
+                    fill: Theme.danger
+                    icon: "\u23fb"
+                    ink: Theme.dangerText
+
+                    onClicked: {
+                        root.dismissed()
+                        Quickshell.execDetached(["qs", "ipc", "-p", Quickshell.shellPath(""), "call", "power", "toggle"])
+                    }
                 }
             }
         }
