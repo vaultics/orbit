@@ -11,7 +11,12 @@ PopupWindow {
     id: root
 
     required property var bar
+    property bool hasSettings: false
     required property Item pill
+    // TEMPORARY (with hasSettings and settingsCheck): the Settings panel lives in the dotfiles,
+    // not in orbit, so its button shows only where it exists. Remove once orbit has its own
+    // Settings.
+    readonly property string settingsApp: Quickshell.env("HOME") + "/.local/bin/settings"
     property bool shown
 
     signal dismissed
@@ -46,6 +51,16 @@ PopupWindow {
         } else {
             grab.active = false
         }
+    }
+
+    // test -x prints nothing: exit code 0 means the file is there and runs
+    Process {
+        id: settingsCheck
+
+        command: ["test", "-x", root.settingsApp]
+        running: true
+
+        onExited: code => root.hasSettings = code === 0
     }
 
     FileView {
@@ -179,10 +194,11 @@ PopupWindow {
 
                 IconButton {
                     icon: "\u{f0493}"
+                    visible: root.hasSettings
 
                     onClicked: {
                         root.dismissed()
-                        Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/settings"])
+                        Quickshell.execDetached([root.settingsApp])
                     }
                 }
 
