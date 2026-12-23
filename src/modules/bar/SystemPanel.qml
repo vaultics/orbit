@@ -48,6 +48,9 @@ PopupWindow {
 
             // Uptime information
             uptimeFile.reload()
+
+            // NightLight
+            NightLight.refresh()
         } else {
             grab.active = false
         }
@@ -168,7 +171,9 @@ PopupWindow {
                 QuickButton {
                     icon: "\u{f0594}"
                     label: "Night light"
-                    on: false
+                    on: NightLight.on
+
+                    onClicked: NightLight.toggle()
                 }
 
                 QuickButton {

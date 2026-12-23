@@ -8,6 +8,7 @@ import Quickshell.Io
 Singleton {
     id: root
 
+    // Properties
     property bool on
     readonly property string unit: "orbit-awake"
 

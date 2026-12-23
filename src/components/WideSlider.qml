@@ -4,19 +4,20 @@ import qs.config
 Rectangle {
     id: root
 
+    // Properties
     property string icon: ""
     readonly property real level: Math.max(0, Math.min(1, root.value))
     property real value: 0         // 0.0 ... 1.0
 
     signal moved(real value)
 
+    // Styles
     color: Theme.control
     implicitHeight: 36
-
-    //Styles
     implicitWidth: 300
     radius: Theme.radiusSm
 
+    // Child components
     Text {
         id: label
 
@@ -78,5 +79,6 @@ Rectangle {
 
         onPositionChanged: mouse => pick(mouse.x)
         onPressed: mouse => pick(mouse.x)
+        onWheel: wheel => root.moved(Math.max(0, Math.min(1, root.value + (wheel.angleDelta.y > 0 ? 0.05 : -0.05))))
     }
 }
