@@ -36,12 +36,14 @@ PanelWindow {
         y: 10
     }
 
-    // Right: tray, bell, status
+    // Right: recording, tray, bell, status
     Row {
         anchors.right: parent.right
         anchors.rightMargin: 16
         spacing: 8
         y: 10
+
+        Recorder {}
 
         Tray {}
 
